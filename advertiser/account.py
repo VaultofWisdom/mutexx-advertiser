@@ -328,6 +328,29 @@ def sign_out(config: dict) -> dict:
     return summary()
 
 
+def delete_synced(config: dict) -> dict:
+    """Removes everything this app has stored in the account - the rows of the
+    'advertiser' compartment and the files behind the large ones - and signs out.
+
+    Signing out is part of it, not a courtesy: the background sync would otherwise
+    upload everything again within minutes. Data on this computer is not touched,
+    and neither are other Mutexx apps' compartments or the account itself; deleting
+    the account is a request by e-mail (see the privacy notice).
+    """
+    with _lock:
+        rows = _rest("GET", "items?" + urllib.parse.urlencode({
+            "select": "key,blob_path", "app": f"eq.{APP}"}), config) or []
+        blobs = [row["blob_path"] for row in rows if row.get("blob_path")]
+        if blobs:
+            token, _session = _token(config)
+            status, payload = _call("DELETE", f"/storage/v1/object/{BUCKET}", config=config,
+                                    token=token, body={"prefixes": blobs})
+            _check(status, payload)
+        _rest("DELETE", "items?" + urllib.parse.urlencode({"app": f"eq.{APP}"}), config)
+    sign_out(config)
+    return {**summary(), "deleted": len(rows)}
+
+
 def _register_device(config: dict, session: dict) -> None:
     """Names this device in the account, so the device list says where things
     came from. A failure here costs a label, not the sign-in."""

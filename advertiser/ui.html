@@ -737,6 +737,8 @@ dialog.cai{width:min(640px,calc(100vw - 32px))}
             <label class="check"><input type="checkbox" id="prepGreenOnly"> <span data-i18n="campaign.green_only"></span></label>
             <label class="check"><input type="checkbox" id="prepApi"> <span data-i18n="assets.use_api"></span></label>
             <span class="spacer"></span>
+            <button class="btn ghost sm" id="campExportMd"></button>
+            <button class="btn ghost sm" id="campExportCsv"></button>
             <button class="btn ghost" id="runStart"></button>
           </div>
         </div>
@@ -813,6 +815,14 @@ dialog.cai{width:min(640px,calc(100vw - 32px))}
               <span class="small"><span class="muted" data-i18n="settings.version"></span> <b id="appVersion"></b></span>
               <span class="spacer"></span>
               <button class="btn ghost sm" id="checkUpdate" hidden></button>
+            </div>
+            <div class="divider"></div>
+            <b class="small" data-i18n="backup.title"></b>
+            <p class="hint small" style="margin:4px 0 10px" data-i18n="backup.hint"></p>
+            <div class="row">
+              <a class="btn ghost sm" id="backupExport" href="/api/backup/export" download></a>
+              <button class="btn ghost sm" id="backupImport"></button>
+              <input type="file" id="backupFile" accept=".json,application/json" hidden>
             </div>
           </div>
         </div>
@@ -1093,6 +1103,10 @@ function applyStatic(){
   label($('testLemmy'), 'link', 'settings.test_connection');
   label($('saveCfg'), 'check', 'settings.save');
   label($('checkUpdate'), 'refresh', 'update.check');
+  label($('backupExport'), 'arrow', 'backup.export');
+  label($('backupImport'), 'refresh', 'backup.import');
+  label($('campExportMd'), 'copy', 'campaign.export_md');
+  label($('campExportCsv'), 'copy', 'campaign.export_csv');
   label($('aiTest'), 'link', 'settings.ai_test');
   label($('anaCai'), 'spark', 'claudeai.analyse');
   label($('strCai'), 'spark', 'claudeai.strategy');
@@ -2203,9 +2217,49 @@ function renderRun(){
   $('runSkip').onclick = () => { RUN++; renderRun(); };
 }
 
+/* A file, not a server round trip: everything needed is already on the page. */
+function saveFile(name, text, type){
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = Object.assign(document.createElement('a'), {href: url, download: name});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function campaignName(ext){
+  return `campaign-${(STATE.active_product || 'product')}-${todayStr()}.${ext}`;
+}
+$('campExportMd').onclick = () => {
+  const queue = STATE.queue || [];
+  const p = STATE.product || {};
+  const lines = [`# ${t('campaign.title')}: ${p.name || ''}`, '',
+    t('campaign.export_note'), ''];
+  queue.forEach((q, i) => {
+    lines.push(`## ${i + 1}. ${q.community}  (${q.scheduled_for || ''})`, '',
+      `- ${t('communities.platform')}: ${platformName(q.platform || 'forum')}`,
+      `- ${t('campaign.export_verdict')}: ${t('verdict.short.' + (q.verdict || 'grau'))}`,
+      `- ${t('campaign.export_where')}: ${q.target_url || ''}`, '');
+    if ((q.requirements||[]).length){
+      lines.push(`**${t('communities.checklist')}**`, '');
+      q.requirements.forEach(r => lines.push(`- [ ] ${t(r)}`));
+      lines.push('');
+    }
+    lines.push(`**${q.title}**`, '', q.body || '', '', '---', '');
+  });
+  saveFile(campaignName('md'), lines.join('\n'), 'text/markdown;charset=utf-8');
+};
+$('campExportCsv').onclick = () => {
+  const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const head = ['date','community','platform','verdict','url','title','body'];
+  const rows = (STATE.queue || []).map(q => [q.scheduled_for, q.community, q.platform,
+    q.verdict, q.target_url, q.title, q.body].map(cell).join(','));
+  // BOM: Excel otherwise reads umlauts as two characters each.
+  saveFile(campaignName('csv'), '\ufeff' + [head.join(','), ...rows].join('\r\n'), 'text/csv;charset=utf-8');
+};
+
 function renderQueue(){
   const queue = STATE.queue || [];
   $('runStart').disabled = !queue.length;
+  $('campExportMd').disabled = !queue.length;
+  $('campExportCsv').disabled = !queue.length;
   if (!queue.length){
     $('queueList').innerHTML = `<div style="margin-top:16px">${emptyCard('send', t('campaign.empty_title'), t('campaign.queue_empty'))}</div>`;
     return;
@@ -2622,6 +2676,8 @@ function renderAccount(){
       <div class="row" style="margin-top:10px">
         <button class="btn" id="acctSync" ${a.syncing ? 'disabled' : ''}>${ic('refresh','sm')}<span>${esc(t('account.sync_now'))}</span></button>
         <button class="btn ghost" id="acctOut">${esc(t('account.sign_out'))}</button>
+        <span class="spacer"></span>
+        <button class="btn danger sm" id="acctDelete">${ic('trash','sm')}<span>${esc(t('account.delete_data'))}</span></button>
       </div>`;
     $('acctSync').onclick = async () => {
       $('acctSync').disabled = true;
@@ -2630,6 +2686,15 @@ function renderAccount(){
       if (res.error) toast(res.error, 'err');
       else if (res.result) toast(syncLine(res.result), res.result.status === 'ok' ? 'ok' : 'warn');
       await refresh();
+    };
+    $('acctDelete').onclick = async () => {
+      if (!(await ask({title: t('account.delete_title'), body: t('account.delete_body'),
+                       confirm: t('account.delete_confirm'), danger: true}))) return;
+      $('acctDelete').disabled = true;
+      const res = await api('/api/account/delete_data', {});
+      if (res.error){ toast(res.error, 'err'); $('acctDelete').disabled = false; return; }
+      await refresh();
+      toast(t('account.deleted', {count: (res.account || {}).deleted || 0}));
     };
     $('acctOut').onclick = async () => {
       if (!(await ask({title: t('account.sign_out_title'), body: t('account.sign_out_body'),
@@ -2799,6 +2864,29 @@ $('saveCfg').onclick = async () => {
   SETTINGS_DIRTY = false;
   await refresh();
   toast(t('settings.saved'));
+};
+
+$('backupImport').onclick = () => $('backupFile').click();
+$('backupFile').onchange = async () => {
+  const file = $('backupFile').files[0];
+  $('backupFile').value = '';
+  if (!file) return;
+  let bundle;
+  try { bundle = JSON.parse(await file.text()); }
+  catch (e) { toast(t('backup.not_a_backup'), 'err'); return; }
+  const check = await api('/api/backup/inspect', {bundle});
+  if (check.error){ toast(check.error, 'err'); return; }
+  const sum = check.summary;
+  const when = sum.created_at ? new Date(sum.created_at * 1000).toLocaleString(LANG === 'de' ? 'de-DE' : 'en-GB') : '?';
+  if (!(await ask({title: t('backup.restore_title'),
+                   body: t('backup.restore_body', {count: sum.products.length, names: sum.products.join(', '),
+                                                   when, version: sum.app_version || '?'}),
+                   confirm: t('backup.restore_confirm')}))) return;
+  const res = await api('/api/backup/restore', {bundle});
+  if (res.error){ toast(res.error, 'err'); return; }
+  PRODUCT_DIRTY = false; SETTINGS_DIRTY = false;
+  STATE = res.state; LANG = STATE.ui_language || LANG; render();
+  toast(t('backup.restored', {added: res.result.added, replaced: res.result.replaced}));
 };
 
 window.addEventListener('beforeunload', (e) => {

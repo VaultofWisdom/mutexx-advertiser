@@ -21,7 +21,7 @@ import webbrowser
 from typing import Any
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import (__version__, account, analysis, assets, core, discovery, drafts, i18n,
+from . import (__version__, account, analysis, assets, backup, core, discovery, drafts, i18n,
                legal, lemmy_api, manual, products, publish, reddit_api, rules, seeds, strategy)
 
 UI_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
@@ -602,7 +602,9 @@ def merge_config_update(config: dict, update: dict) -> dict:
 _LOCAL_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 
 # Nothing the interface sends comes near this; a pasted rule text is a few KB.
-_MAX_BODY = 4 * 1024 * 1024
+# A restored backup is the largest thing that arrives here - a few MB per product
+# with a full community scan. Rule texts pasted by hand are a few KB.
+_MAX_BODY = 48 * 1024 * 1024
 
 # The interface needs nothing from anywhere else, so it may load nothing from
 # anywhere else.
@@ -697,6 +699,18 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/job/status":
                 with _job_lock:
                     self._send(200, dict(JOB))
+            elif path == "/api/backup/export":
+                body = json.dumps(backup.export(core.load_config()), ensure_ascii=False,
+                                  indent=1).encode("utf-8")
+                name = time.strftime("mutexx-advertiser-backup-%Y-%m-%d.json")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(body)
             else:
                 self._send(404, {"error_key": "error.unknown_path"})
         except Exception as error:  # noqa: BLE001
@@ -1087,6 +1101,36 @@ class Handler(BaseHTTPRequestHandler):
     def _post_account_signout(self, _body: dict) -> None:
         config = core.load_config()
         self._account_call(lambda: account.sign_out(config))
+
+    def _post_account_delete_data(self, _body: dict) -> None:
+        with _job_lock:
+            busy = JOB["running"]
+        if busy:
+            self._send(409, {"error_key": "scan.busy"})
+            return
+        config = core.load_config()
+        self._account_call(lambda: account.delete_synced(config))
+
+    # -- Backup --------------------------------------------------------------
+    def _post_backup_inspect(self, body: dict) -> None:
+        try:
+            self._send(200, {"ok": True, "summary": backup.inspect(body.get("bundle"))})
+        except backup.BackupError as error:
+            self._send(400, {"error_message": i18n.message(error.key, **error.params)})
+
+    def _post_backup_restore(self, body: dict) -> None:
+        with _job_lock:
+            busy = JOB["running"]
+        if busy:
+            self._send(409, {"error_key": "scan.busy"})
+            return
+        config = core.load_config()
+        try:
+            result = backup.restore(config, body.get("bundle"))
+        except backup.BackupError as error:
+            self._send(400, {"error_message": i18n.message(error.key, **error.params)})
+            return
+        self._send(200, {"ok": True, "result": result, "state": self._state()})
 
     def _post_account_sync(self, _body: dict) -> None:
         with _job_lock:

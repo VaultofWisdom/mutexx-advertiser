@@ -74,7 +74,9 @@ read the interface in English.
   opens Claude (web or desktop app), ChatGPT or Gemini with the request ready; you send it
   and paste the answer back, checked like an API answer
 * **Mutexx account** - optional. Signed in, products and campaigns sync between your
-  computers; keys and passwords never do
+  computers; keys and passwords never do. One button deletes everything synced
+* **Backup in one file** - all products with analysis, campaign and history, to restore
+  on this or another computer; keys stay out. Campaign plans export as Markdown or CSV
 
 * **A guided interface** - a sidebar that walks the seven stages in order and ticks off
   what is done, an overview with the next sensible step, live progress for every
@@ -104,8 +106,8 @@ read the interface in English.
 * **Fully automatic publishing** to your own Discord and Mastodon channels - always
   behind a confirmation, and without ever cutting the link off a long post
 * **Safety catch** against exceeding the daily limit and against repeats
-* Full manual inside the interface, 22 chapters, in both languages
-* 230 tests, no network needed to run them, run on every push
+* Full manual inside the interface, 26 chapters, in both languages
+* 259 tests, no network needed to run them, run on every push
 
 Stated honestly, what is missing:
 

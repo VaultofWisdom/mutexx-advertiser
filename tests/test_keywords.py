@@ -169,3 +169,34 @@ class TheRankingActuallyChanges(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PageTextLeavesTheMenusOut(unittest.TestCase):
+    """Navigation and footer were counted as keywords and quoted as evidence."""
+
+    PAGE = b"""<html lang="en"><head><title>Notes</title></head><body>
+      <header><h1>Notes that link themselves</h1>
+        <nav><a>Pricing</a><a>Plugins</a><a>Enterprise</a></nav></header>
+      <main><p>A local-first note taking app with markdown and a graph view.</p>
+        <ul><li><a href="/a">Download</a></li><li><a href="/b">Web Clipper</a></li>
+            <li><a href="/c">Sync</a></li></ul>
+        <ul><li>Links between notes appear as a graph you can explore.</li>
+            <li>Everything stays in plain files on your disk.</li></ul></main>
+      <div role="navigation"><a>Changelog</a></div>
+      <footer>Imprint Privacy Careers</footer>
+      <svg><text>logo</text></svg></body></html>"""
+
+    def test_menus_and_footer_are_gone_the_promise_stays(self) -> None:
+        from advertiser import analysis, core
+        saved = core.fetch
+        core.fetch = lambda *a, **k: (200, self.PAGE)
+        try:
+            site = analysis.read_site("https://example.com", "test")
+        finally:
+            core.fetch = saved
+        for gone in ("Pricing", "Plugins", "Careers", "Changelog", "logo", "Web Clipper"):
+            self.assertNotIn(gone, site["text"])
+        self.assertIn("Notes that link themselves", site["text"])
+        self.assertIn("local-first note taking app", site["text"])
+        # A list of real sentences is content, not a menu.
+        self.assertIn("plain files on your disk", site["text"])

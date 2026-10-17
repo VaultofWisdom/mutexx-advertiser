@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.8.0
+
+* **Backup and restore.** Settings > Data saves every product with its analysis,
+  communities, campaign and history into one JSON file, and reads it back - on the same
+  computer or another one. Before anything is replaced the app shows what the file
+  contains and from when. API keys and the account session are never part of a backup.
+* **Delete synced data.** The Mutexx account card has a button that removes everything
+  the Advertiser has stored in the account - entries and files - and signs out. The
+  products on this computer stay.
+* **Campaign export.** The campaign plan as Markdown (with the checklists per community,
+  for a notes app or a teammate) or as CSV for Excel.
+* **The window remembers** its size, position and whether it was maximised - and only
+  reuses a position that lies on a connected screen.
+* **Cleaner site analysis.** Menus, footers, forms and link lists are left out before
+  keywords and evidence are taken from a page, so quotes are sentences from the product
+  description instead of navigation.
+* Manual: new chapters on the desktop app, AI providers and the chat route, the Mutexx
+  account and backups; quick start and limits rewritten.
+
 ## 0.7.0
 
 * **OpenAI and Google Gemini** next to Anthropic Claude. Settings has one tab per

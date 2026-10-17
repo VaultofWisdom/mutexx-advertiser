@@ -124,6 +124,66 @@ fn log_path() -> PathBuf {
     data_dir().join("logs").join("server.log")
 }
 
+// ---------------------------------------------------------------------------
+// Window size and position, remembered
+// ---------------------------------------------------------------------------
+//
+// In window.json in the app's own data folder - not through a plugin that writes to
+// %APPDATA%\<identifier>, which the Mutexx folder rule exists to avoid. A remembered
+// position is only used when it lies on a connected screen; otherwise the window
+// would come back invisible after unplugging the second monitor.
+
+fn window_file() -> PathBuf {
+    data_dir().join("window.json")
+}
+
+fn restore_window(window: &WebviewWindow) {
+    let Ok(text) = fs::read_to_string(window_file()) else { return };
+    let Ok(saved) = serde_json::from_str::<serde_json::Value>(&text) else { return };
+    let get = |key: &str| saved.get(key).and_then(|v| v.as_i64());
+    if let (Some(x), Some(y), Some(w), Some(h)) = (get("x"), get("y"), get("w"), get("h")) {
+        let on_screen = window
+            .available_monitors()
+            .map(|monitors| {
+                monitors.iter().any(|m| {
+                    let (mx, my) = (m.position().x as i64, m.position().y as i64);
+                    let (mw, mh) = (m.size().width as i64, m.size().height as i64);
+                    // The title bar has to be reachable: its top-left area on a screen.
+                    x + 80 >= mx && x + 80 < mx + mw && y >= my && y + 40 < my + mh
+                })
+            })
+            .unwrap_or(false);
+        if on_screen && w >= 600 && h >= 400 {
+            let _ = window.set_size(tauri::PhysicalSize::new(w as u32, h as u32));
+            let _ = window.set_position(tauri::PhysicalPosition::new(x as i32, y as i32));
+        }
+    }
+    if saved.get("maximized").and_then(|v| v.as_bool()).unwrap_or(false) {
+        let _ = window.maximize();
+    }
+}
+
+fn remember_window(window: &WebviewWindow) {
+    let maximized = window.is_maximized().unwrap_or(false);
+    let mut saved = fs::read_to_string(window_file())
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .unwrap_or_else(|| serde_json::json!({}));
+    // A maximised window keeps the normal size it had before, so un-maximising next
+    // time does not jump to full screen.
+    if !maximized {
+        if let (Ok(pos), Ok(size)) = (window.outer_position(), window.inner_size()) {
+            saved["x"] = pos.x.into();
+            saved["y"] = pos.y.into();
+            saved["w"] = size.width.into();
+            saved["h"] = size.height.into();
+        }
+    }
+    saved["maximized"] = maximized.into();
+    let _ = fs::create_dir_all(data_dir());
+    let _ = fs::write(window_file(), saved.to_string());
+}
+
 fn free_port() -> u16 {
     TcpListener::bind("127.0.0.1:0")
         .and_then(|listener| listener.local_addr())
@@ -457,6 +517,8 @@ pub fn run() {
                     tauri::webview::NewWindowResponse::Deny
                 })
                 .build()?;
+            restore_window(&window);
+            let _ = window.show();
 
             if port == 0 {
                 let detail = serde_json::to_string(&log_tail()).unwrap_or_default();
@@ -477,6 +539,13 @@ pub fn run() {
         .expect("the window could not be opened");
 
     app.run(|handle, event| {
+        if let RunEvent::WindowEvent { label, event: tauri::WindowEvent::CloseRequested { .. }, .. } = &event {
+            if label == "main" {
+                if let Some(window) = handle.get_webview_window("main") {
+                    remember_window(&window);
+                }
+            }
+        }
         if let RunEvent::Exit = event {
             stop_server(handle);
         }

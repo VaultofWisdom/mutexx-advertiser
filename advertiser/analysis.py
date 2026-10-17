@@ -49,6 +49,10 @@ _META_REVERSED = re.compile(
     r"<meta\s+[^>]*?content=[\"']([^\"']*)[\"'][^>]*?(?:name|property)=[\"']([^\"']+)[\"']",
     re.I)
 _HEADING = re.compile(r"<h([1-3])[^>]*>(.*?)</h\1>", re.I | re.S)
+_BOILERPLATE = re.compile(
+    r"<(nav|footer|aside|form|noscript|svg|select|template|iframe)\b[^>]*>.*?</\1\s*>"
+    r"|<[a-z]+\b[^>]*\brole=[\"'](?:navigation|contentinfo|menu|menubar)[\"'][^>]*>.*?</[a-z]+\s*>",
+    re.I | re.S)
 
 
 def read_site(url: str, user_agent: str) -> dict:
@@ -95,11 +99,31 @@ def read_site(url: str, user_agent: str) -> dict:
 
     text = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", " ", body,
                   flags=re.I | re.S)
+    # Menus, footers, forms and inline graphics repeat on every page of a site and say
+    # nothing about the product - yet they were counted as keywords and quoted as
+    # evidence ("...Pricing Plugins Enterprise Web Clipper..."). The <header> stays:
+    # that is where most sites put the one sentence that matters.
+    text = _BOILERPLATE.sub(" ", text)
+    text = _LINK_LIST.sub(_drop_link_list, text)
     text = html.unescape(_TAG.sub(" ", text))
     text = re.sub(r"\s+", " ", text).strip()
     result["text"] = text[:40000]
     result["word_count"] = len(text.split())
     return result
+
+
+_LINK_LIST = re.compile(r"<(ul|ol)\b[^>]*>(.*?)</\1\s*>", re.I | re.S)
+_LIST_ITEM = re.compile(r"<li\b[^>]*>(.*?)</li\s*>", re.I | re.S)
+
+
+def _drop_link_list(match: "re.Match[str]") -> str:
+    """A menu that is not marked as one: a list in which every entry is a single
+    short link. A list of features, where entries are sentences, stays."""
+    items = _LIST_ITEM.findall(match.group(2))
+    if len(items) >= 3 and all("<a" in item.lower() and len(_plain(item).split()) <= 4
+                               for item in items):
+        return " "
+    return match.group(0)
 
 
 def _plain(fragment: str) -> str:

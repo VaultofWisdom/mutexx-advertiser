@@ -215,6 +215,42 @@ EN_UI: dict[str, str] = {
     "scan.step.hackernews": "Hacker News: rules and the topic's record",
     "scan.step.lobsters": "Lobsters: rules and matching tags",
 
+    # -- Backup --------------------------------------------------------------
+    "backup.title": "Backup",
+    "backup.hint": "All products with their analyses, campaigns and history in one file - "
+                   "without any key or password. Restoring adds missing products and replaces "
+                   "ones with the same name; nothing else is touched.",
+    "backup.export": "Save backup",
+    "backup.import": "Restore backup",
+    "backup.not_a_backup": "This is not a Mutexx Advertiser backup file.",
+    "backup.too_new": "This backup comes from a newer version ({version}). Update the app first.",
+    "backup.bad_product": "The backup contains a product with an invalid name and was not used.",
+    "backup.restore_title": "Restore this backup?",
+    "backup.restore_body": "{count} product(s): {names}. Saved {when} with version {version}. "
+                           "Products of the same name here are replaced by the ones in the file.",
+    "backup.restore_confirm": "Restore",
+    "backup.restored": "Restored: {added} added, {replaced} replaced. Keys are not part of a "
+                       "backup - enter them again under Settings if needed.",
+
+    # -- Account: delete -----------------------------------------------------
+    "account.delete_data": "Delete synced data",
+    "account.delete_title": "Delete everything this app stored in your account?",
+    "account.delete_body": "Removes the products, campaigns and history this app synced to your "
+                           "Mutexx account, and signs you out. The data on this computer stays. "
+                           "Other Mutexx apps and the account itself are not affected.",
+    "account.delete_confirm": "Delete from the account",
+    "account.deleted": "{count} records removed from your account. You are signed out; the data "
+                       "on this computer is unchanged.",
+
+    # -- Campaign export -----------------------------------------------------
+    "campaign.export_md": "Markdown",
+    "campaign.export_csv": "CSV",
+    "campaign.export_note": "Prepared by Mutexx Advertiser. Read every community's rules once "
+                            "more before you post, and keep to the dates - several posts on one "
+                            "day is the pattern that reads as spam.",
+    "campaign.export_verdict": "Rules",
+    "campaign.export_where": "Where",
+
     # -- Updates (desktop app) -----------------------------------------------
     "update.title": "Update {version} available",
     "update.installed": "Installed: {version}",
@@ -573,6 +609,39 @@ DE_UI: dict[str, str] = {
     "scan.step.hackernews": "Hacker News: Regeln und Themenlage",
     "scan.step.lobsters": "Lobsters: Regeln und passende Tags",
 
+    "backup.title": "Datensicherung",
+    "backup.hint": "Alle Produkte mit Analysen, Kampagnen und Verlauf in einer Datei - ohne "
+                   "Schlüssel oder Passwörter. Beim Wiederherstellen kommen fehlende Produkte "
+                   "dazu, gleichnamige werden ersetzt; sonst wird nichts angefasst.",
+    "backup.export": "Sicherung speichern",
+    "backup.import": "Sicherung wiederherstellen",
+    "backup.not_a_backup": "Das ist keine Sicherungsdatei des Mutexx Advertiser.",
+    "backup.too_new": "Diese Sicherung stammt aus einer neueren Version ({version}). Bitte "
+                      "zuerst die App aktualisieren.",
+    "backup.bad_product": "Die Sicherung enthält ein Produkt mit ungültigem Namen und wurde "
+                          "nicht verwendet.",
+    "backup.restore_title": "Diese Sicherung wiederherstellen?",
+    "backup.restore_body": "{count} Produkt(e): {names}. Gespeichert {when} mit Version {version}. "
+                           "Gleichnamige Produkte hier werden durch die aus der Datei ersetzt.",
+    "backup.restore_confirm": "Wiederherstellen",
+    "backup.restored": "Wiederhergestellt: {added} neu, {replaced} ersetzt. Schlüssel sind nicht "
+                       "Teil einer Sicherung - bei Bedarf unter Einstellungen neu eintragen.",
+    "account.delete_data": "Abgeglichene Daten löschen",
+    "account.delete_title": "Alles löschen, was diese App in deinem Konto gespeichert hat?",
+    "account.delete_body": "Entfernt die Produkte, Kampagnen und den Verlauf, die diese App in "
+                           "dein Mutexx Konto abgeglichen hat, und meldet dich ab. Die Daten auf "
+                           "diesem Rechner bleiben. Andere Mutexx-Apps und das Konto selbst "
+                           "bleiben unberührt.",
+    "account.delete_confirm": "Aus dem Konto löschen",
+    "account.deleted": "{count} Einträge aus deinem Konto entfernt. Du bist abgemeldet; die "
+                       "Daten auf diesem Rechner sind unverändert.",
+    "campaign.export_md": "Markdown",
+    "campaign.export_csv": "CSV",
+    "campaign.export_note": "Vorbereitet mit dem Mutexx Advertiser. Lies die Regeln jeder "
+                            "Community vor dem Posten noch einmal und halte die Termine ein - "
+                            "mehrere Beiträge an einem Tag sind das Muster, das als Spam gilt.",
+    "campaign.export_verdict": "Regeln",
+    "campaign.export_where": "Wo",
     "update.title": "Update {version} verfügbar",
     "update.installed": "Installiert: {version}",
     "update.admin_note": "Windows fragt einmal nach Administratorrechten - die App liegt unter "

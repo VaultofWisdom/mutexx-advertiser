@@ -50,16 +50,18 @@ communities, queue and history are kept strictly apart per product.</p>
         "title": "Quick start",
         "html": """
 <ol>
-  <li><b>Product</b>: name, URL, one-liner, category, pricing and audience, then
-    <i>Save profile</i>.</li>
-  <li><b>Analysis</b> &rarr; <i>Run analysis</i>. It reads the product page and derives
-    the keywords everything later searches with.</li>
-  <li><b>Strategy</b>: read the channel plan. It also says what is not worth it and why.</li>
-  <li><b>Assets</b>: generate the copy for the channels you intend to work.</li>
-  <li><b>Seed lists</b>: enter subreddits and forums, or ask for suggestions.</li>
-  <li><b>Start scan</b> at the top right.</li>
-  <li><b>Campaign</b> &rarr; <i>Prepare campaign</i>, then <i>Start posting mode</i>.</li>
+  <li><b>Overview</b>: create your product - a name, its page, one sentence.</li>
+  <li><b>Product</b>: category, pricing, audience and the words your audience searches
+    with, then <i>Save profile</i>.</li>
+  <li><b>Run everything</b> on the Overview: analysis, strategy, seed lists, scan, copy
+    and a prepared campaign in one pass. It publishes nothing.</li>
+  <li>Read the <b>Strategy</b> and the <b>Communities</b> it found. The traffic light says
+    where promotion is allowed, and the quotes say why.</li>
+  <li><b>Campaign</b> &rarr; <i>Start posting mode</i> and send the prepared posts yourself,
+    on the dates the safety catch spread them over.</li>
 </ol>
+<p>The Overview always names the next sensible step. Every stage can also be run on its
+own from the sidebar.</p>
 """,
     },
     {
@@ -75,7 +77,7 @@ out of order produces a plausible-looking result built on nothing.</p>
 <ol>
 <li><b>Analysis</b> - reads your product page and derives the keywords.</li>
 <li><b>Strategy</b> - which channels are worth it, and which are not, with reasons.</li>
-<li><b>Seed lists</b> - only if yours are empty and an Anthropic key is on file. What you
+<li><b>Seed lists</b> - only if yours are empty and an AI key is on file. What you
 entered yourself is never overwritten.</li>
 <li><b>Scan</b> - searches communities and reads their rules.</li>
 <li><b>Copy</b> - writes the assets for the channels the strategy put forward.</li>
@@ -122,7 +124,7 @@ headings, word frequencies and word pairs. From signals in the text - <code>.exe
 <i>add to cart</i>, <i>per month</i>, <i>App Store</i> - the app guesses category and
 pricing, and shows the <b>passage</b> each guess rests on. Where that disagrees with your
 own classification, usually the page is unclear rather than the analysis wrong.</p>
-<p>With an Anthropic key you also get a free evaluation: audience segments, value
+<p>With an AI key - Claude, OpenAI or Gemini - or through "via chat" you also get a free evaluation: audience segments, value
 propositions, positioning, objections to expect, and the search terms your audience
 actually uses. The objections are the most useful part - they later become the question
 you open a community with, without advertising anything.</p>
@@ -424,17 +426,103 @@ you have to do it deliberately - and the app tells you what you are overriding.<
 """,
     },
     {
+        "id": "desktop",
+        "title": "The Windows app and updates",
+        "html": """
+<p>The installer puts the app in <code>C:\\Program Files\\Mutexx Production\\Mutexx
+Advertiser</code> and adds <b>Start menu &rarr; Mutexx Production &rarr; Mutexx
+Advertiser</b>. It brings its own Python; there is nothing else to install.</p>
+<p>Every link that leaves the app - a subreddit, a submit form, a forum - opens in
+<b>your own browser</b>, where you are signed in. The app window only ever shows the app.</p>
+<p><b>Updates</b> are checked quietly at every start. A new version shows up as a card at the
+bottom right with what changed. <i>Install now</i> downloads it - with a progress bar -
+and Windows then asks once for administrator rights, because the app lives under Program
+Files. Your data is not touched by an update. <i>Later</i> keeps the card one click away in
+the sidebar footer; Settings has <i>Check for updates</i>.</p>
+<p>Every update is checked against the Mutexx signing key before anything is installed.
+That is not code signing: Windows SmartScreen still warns on the very first install.</p>
+<p>The window remembers its size and position, and comes back on screen if the monitor it
+was on is gone.</p>
+""",
+    },
+    {
+        "id": "ai",
+        "title": "AI: providers and the chat route",
+        "html": """
+<p>Without any AI the app works from templates: it assembles only what is in your profile
+and the analysis, and invents nothing. With AI the analysis gains audiences, value
+propositions and objections, and drafts and ad copy are written freely - then checked
+against the same character limits.</p>
+<p><b>With an API key</b> (Settings &rarr; AI provider) the app writes on its own. One tab per
+provider:</p>
+<table>
+  <tr><td>Anthropic Claude</td><td>console.anthropic.com</td></tr>
+  <tr><td>OpenAI</td><td>platform.openai.com</td></tr>
+  <tr><td>Google Gemini</td><td>aistudio.google.com - comes with a free allowance</td></tr>
+</table>
+<p><i>Test</i> sends one tiny request and says whether key and model work.</p>
+<p><b>With your own subscription</b> - Claude, ChatGPT or Gemini - use the <i>via chat</i>
+buttons on Analysis, Strategy, Seed lists, every asset and every draft. None of the three
+providers lets another app use a subscription on your behalf, so the request goes to the
+chat and you send it there yourself:</p>
+<ul>
+  <li><b>Claude</b> (web) and the <b>Claude app</b> open with the request already in the
+    input field - press send.</li>
+  <li><b>ChatGPT</b> opens with the request and sends it at once.</li>
+  <li><b>Gemini</b> has no such link: the request is on your clipboard, paste it with
+    Ctrl+V.</li>
+</ul>
+<p>Then copy the whole answer back into the app. It finds the JSON in it, and the answer is
+checked exactly like one from an API. Copy is labelled by where it came from.</p>
+""",
+    },
+    {
+        "id": "account",
+        "title": "The Mutexx account",
+        "html": """
+<p>One account for all Mutexx apps - optional, and off until you sign in under Settings.
+Signed in, your products, analyses, campaigns and history sync between your computers every
+few minutes.</p>
+<p>The history matters most: the safety catch counts against it. Without it a second
+computer would propose a community you posted to yesterday.</p>
+<p><b>Never synced:</b> API keys, the Reddit secret and password, the Mastodon token and
+Discord webhooks. They stay on the computer they were entered on.</p>
+<p>When the same thing was changed on two computers at once, the other computer's version
+wins and yours is kept in <code>data/account/conflicts/</code> - nothing is lost. The history
+is merged instead.</p>
+<p><i>Delete synced data</i> removes everything this app stored in the account and signs
+you out; the data on your computer stays. Deleting the account itself is a request by
+e-mail - see the privacy notice.</p>
+""",
+    },
+    {
+        "id": "backup",
+        "title": "Backup and moving to a new computer",
+        "html": """
+<p>Settings &rarr; Data and privacy &rarr; <i>Save backup</i> writes all products with their
+analyses, campaigns and history into one file. Keys and passwords are deliberately not in
+it - a backup file gets mailed, synced and left on sticks.</p>
+<p><i>Restore backup</i> shows what the file contains before anything is written. Products
+that are missing are added, products of the same name are replaced, everything else is left
+alone. Afterwards, enter the keys again under Settings.</p>
+<p>The campaign can be exported separately: <b>Campaign</b> &rarr; <i>Markdown</i> for a
+readable checklist with every post, <i>CSV</i> for a spreadsheet.</p>
+""",
+    },
+    {
         "id": "files",
         "title": "Files and technical notes",
         "html": """
-<p>The server listens on <code>127.0.0.1</code> only and is not reachable from the
-network. There is no cloud service, no account and no telemetry.</p>
-<p>Everything lives next to the app as readable JSON. Per product in
-<code>data/products/&lt;name&gt;/</code>: communities, queue, history, analysis, strategy,
-assets and seed lists. Credentials live in <code>config.json</code>, which is excluded
-from version control.</p>
-<p>Python 3.10 or newer is enough; no third-party libraries are used, so the app still
-starts in a few years' time.</p>
+<p>The app runs a small server on <code>127.0.0.1</code> only; nothing on the network can
+reach it, and it refuses requests from any page but its own.</p>
+<p>All data is readable JSON in one folder. The Windows app keeps it in
+<code>%LOCALAPPDATA%\\Mutexx Production\\Mutexx Advertiser</code>; a copy run from source
+with a <code>config.json</code> next to it keeps it there. Settings &rarr; Data and privacy
+shows the folder in use. Per product, in <code>data/products/&lt;name&gt;/</code>:
+communities, campaign, history, analysis, strategy, assets and seed lists.</p>
+<p>Keys and passwords live in <code>config.json</code>. They are never shown to the page
+again once saved, never synced to the Mutexx account and never part of a backup.</p>
+<p>No telemetry. The Mutexx account is optional.</p>
 """,
     },
     {
@@ -444,13 +532,15 @@ starts in a few years' time.</p>
 <ul>
   <li>The rule analysis is a <b>heuristic</b>. It reads patterns, not meaning. Read the
     quotes it shows you.</li>
-  <li>Without an API key the copy is <b>plain</b>. It assembles what is in the profile
-    and invents nothing, which is right but dry.</li>
+  <li>Without an AI key the copy is <b>plain</b> - it assembles what is in the profile and
+    invents nothing. "Via chat" lifts that with your own Claude, ChatGPT or Gemini
+    subscription, one request at a time.</li>
   <li>The app has <b>no feedback loop</b>. The UTM tagging is there, but nothing reports
-    back which channel actually carried, so channels are still scored by keyword density
-    rather than by results.</li>
-  <li>Channels beyond Reddit and forums - Lemmy, Hacker News, Discourse instances,
-    AlternativeTo - are <b>not connected yet</b>.</li>
+    back which channel actually carried.</li>
+  <li><b>Stack Exchange, AlternativeTo and Product Hunt</b> are not connected yet. Reddit
+    needs Reddit's approval for its API.</li>
+  <li>The Windows installer is <b>not code-signed</b>, so SmartScreen warns on the first
+    install. Updates are signed, which is a different thing.</li>
   <li>Nothing here replaces knowing your own field. The app can tell you where the rules
     forbid promotion. It cannot tell you whether your product is any good.</li>
 </ul>
@@ -490,17 +580,19 @@ ihnen; Communities, Warteschlange und Verlauf sind je Produkt streng getrennt.</
         "title": "Schnellstart",
         "html": """
 <ol>
-  <li><b>Produkt</b>: Name, URL, Einzeiler, Kategorie, Preismodell und Zielgruppe
-    eintragen, dann <i>Profil speichern</i>.</li>
-  <li><b>Analyse</b> &rarr; <i>Analyse starten</i>. Sie liest die Produktseite und
-    gewinnt die Stichwörter, mit denen später alles sucht.</li>
-  <li><b>Strategie</b>: den Kanalplan lesen. Er sagt auch, was nicht lohnt und warum.</li>
-  <li><b>Werbemittel</b>: die Texte für die Kanäle erzeugen, die du bespielen willst.</li>
-  <li><b>Startlisten</b>: Subreddits und Foren eintragen oder vorschlagen lassen.</li>
-  <li><b>Scan starten</b> oben rechts.</li>
-  <li><b>Kampagne</b> &rarr; <i>Kampagne vorbereiten</i>, dann
-    <i>Posting-Modus starten</i>.</li>
+  <li><b>Übersicht</b>: Produkt anlegen - Name, Seite, ein Satz.</li>
+  <li><b>Produkt</b>: Kategorie, Preismodell, Zielgruppe und die Wörter, mit denen deine
+    Zielgruppe sucht, dann <i>Profil speichern</i>.</li>
+  <li><b>Alles durchlaufen lassen</b> auf der Übersicht: Analyse, Strategie, Startlisten,
+    Scan, Texte und eine vorbereitete Kampagne in einem Durchgang. Veröffentlicht wird
+    nichts.</li>
+  <li><b>Strategie</b> und die gefundenen <b>Communities</b> lesen. Die Ampel sagt, wo
+    Werbung erlaubt ist, die Zitate sagen warum.</li>
+  <li><b>Kampagne</b> &rarr; <i>Posting-Modus starten</i> und die vorbereiteten Beiträge
+    selbst abschicken, an den Tagen, auf die der Schutzschalter sie verteilt hat.</li>
 </ol>
+<p>Die Übersicht nennt immer den nächsten sinnvollen Schritt. Jede Stufe lässt sich auch
+einzeln über die Seitenleiste starten.</p>
 """,
     },
     {
@@ -517,7 +609,7 @@ das auf nichts steht.</p>
 <ol>
 <li><b>Analyse</b> - liest deine Produktseite und gewinnt die Stichwörter.</li>
 <li><b>Strategie</b> - welche Kanäle sich lohnen und welche nicht, mit Begründung.</li>
-<li><b>Startlisten</b> - nur, wenn deine leer sind und ein Anthropic-Schlüssel hinterlegt
+<li><b>Startlisten</b> - nur, wenn deine leer sind und ein KI-Schlüssel hinterlegt
 ist. Was du selbst eingetragen hast, wird nie überschrieben.</li>
 <li><b>Scan</b> - sucht Communities und liest ihre Regeln.</li>
 <li><b>Texte</b> - schreibt die Werbetexte für die Kanäle, die die Strategie vorschlägt.</li>
@@ -569,7 +661,7 @@ Budget, das zu klein ist, um daraus zu lernen.</p>
 Preismodell und zeigt zu jeder Einschätzung die <b>Textstelle</b>, aus der sie stammt.
 Weicht das von deiner Selbsteinschätzung ab, ist meistens die Seite unklar, nicht die
 Analyse falsch.</p>
-<p>Mit Anthropic-Schlüssel kommt eine freie Auswertung dazu: Zielgruppensegmente,
+<p>Mit KI-Schlüssel - Claude, OpenAI oder Gemini - oder über „per Chat“ kommt eine freie Auswertung dazu: Zielgruppensegmente,
 Nutzenversprechen, Positionierung, zu erwartende Einwände und die Suchbegriffe, die deine
 Zielgruppe tatsächlich benutzt. Die Einwände sind der nützlichste Teil - sie werden später
 zur Fachfrage, mit der man in Communities eröffnet, ohne zu werben.</p>
@@ -881,17 +973,108 @@ Netzwerk. Der Schaden, den es verhindern soll - derselbe Link taucht binnen eine
 """,
     },
     {
+        "id": "desktop",
+        "title": "Die Windows-App und Updates",
+        "html": """
+<p>Der Installer legt die App nach <code>C:\\Program Files\\Mutexx Production\\Mutexx
+Advertiser</code> und ins <b>Startmenü &rarr; Mutexx Production &rarr; Mutexx
+Advertiser</b>. Python bringt sie selbst mit; sonst ist nichts zu installieren.</p>
+<p>Jeder Link nach draußen - ein Subreddit, ein Formular, ein Forum - öffnet sich in
+<b>deinem eigenen Browser</b>, wo du angemeldet bist. Das App-Fenster zeigt nur die App.</p>
+<p><b>Updates</b> werden bei jedem Start still geprüft. Eine neue Version erscheint als Karte
+unten rechts, mit den Änderungen. <i>Jetzt installieren</i> lädt sie herunter - mit
+Fortschrittsbalken -, dann fragt Windows einmal nach Administratorrechten, weil die App unter
+Program Files liegt. Deine Daten fasst ein Update nicht an. <i>Später</i> lässt die Karte
+einen Klick entfernt unten in der Seitenleiste; in den Einstellungen gibt es <i>Nach Updates
+suchen</i>.</p>
+<p>Jedes Update wird vor der Installation gegen den Mutexx-Signaturschlüssel geprüft. Das ist
+keine Code-Signierung: Windows SmartScreen warnt bei der allerersten Installation trotzdem.</p>
+<p>Das Fenster merkt sich Größe und Position und kommt auch dann auf den Bildschirm zurück,
+wenn der Monitor, auf dem es zuletzt war, fehlt.</p>
+""",
+    },
+    {
+        "id": "ai",
+        "title": "KI: Anbieter und der Chat-Weg",
+        "html": """
+<p>Ohne KI arbeitet die App mit Vorlagen: Sie setzt nur zusammen, was in deinem Profil und
+der Analyse steht, und erfindet nichts. Mit KI bekommt die Analyse Zielgruppen,
+Nutzenversprechen und Einwände, und Entwürfe und Werbetexte werden frei geschrieben - danach
+gegen dieselben Zeichengrenzen geprüft.</p>
+<p><b>Mit API-Schlüssel</b> (Einstellungen &rarr; KI-Anbieter) schreibt die App selbst. Ein
+Reiter je Anbieter:</p>
+<table>
+  <tr><td>Anthropic Claude</td><td>console.anthropic.com</td></tr>
+  <tr><td>OpenAI</td><td>platform.openai.com</td></tr>
+  <tr><td>Google Gemini</td><td>aistudio.google.com - mit kostenlosem Kontingent</td></tr>
+</table>
+<p><i>Testen</i> schickt eine winzige Anfrage und sagt, ob Schlüssel und Modell
+funktionieren.</p>
+<p><b>Mit deinem eigenen Abo</b> - Claude, ChatGPT oder Gemini - nutzt du die Knöpfe <i>per
+Chat</i> bei Analyse, Strategie, Startlisten, jedem Werbemittel und jedem Entwurf. Keiner der
+drei Anbieter erlaubt anderen Apps, ein Abo in deinem Namen zu nutzen; deshalb geht der Auftrag
+in den Chat, und du schickst ihn dort selbst ab:</p>
+<ul>
+  <li><b>Claude</b> (Web) und die <b>Claude-App</b> öffnen sich mit dem Auftrag bereits im
+    Eingabefeld - Senden drücken.</li>
+  <li><b>ChatGPT</b> öffnet sich mit dem Auftrag und schickt ihn sofort ab.</li>
+  <li><b>Gemini</b> kennt keinen solchen Link: Der Auftrag liegt in der Zwischenablage,
+    Strg+V.</li>
+</ul>
+<p>Danach die ganze Antwort zurück in die App kopieren. Sie sucht das JSON darin selbst und
+prüft die Antwort genau wie eine der API. Jeder Text ist mit seiner Herkunft beschriftet.</p>
+""",
+    },
+    {
+        "id": "account",
+        "title": "Das Mutexx Konto",
+        "html": """
+<p>Ein Konto für alle Mutexx-Apps - freiwillig und aus, bis du dich unter Einstellungen
+anmeldest. Angemeldet gleichen sich Produkte, Analysen, Kampagnen und Verlauf alle paar
+Minuten zwischen deinen Rechnern ab.</p>
+<p>Am wichtigsten ist der Verlauf: Gegen ihn zählt der Schutzschalter. Ohne ihn schlüge ein
+zweiter Rechner eine Community vor, in der du gestern gepostet hast.</p>
+<p><b>Nie abgeglichen:</b> API-Schlüssel, Reddit-Secret und -Passwort, Mastodon-Token und
+Discord-Webhooks. Sie bleiben auf dem Rechner, auf dem sie eingetragen wurden.</p>
+<p>Wurde dasselbe auf zwei Rechnern gleichzeitig geändert, gilt die Fassung des anderen
+Rechners, und deine liegt in <code>data/account/conflicts/</code> - es geht nichts verloren.
+Der Verlauf wird stattdessen zusammengeführt.</p>
+<p><i>Abgeglichene Daten löschen</i> entfernt alles, was diese App im Konto gespeichert hat,
+und meldet dich ab; die Daten auf deinem Rechner bleiben. Das Konto selbst löschen lässt du
+per E-Mail - siehe Datenschutzhinweise.</p>
+""",
+    },
+    {
+        "id": "backup",
+        "title": "Datensicherung und Umzug auf einen neuen Rechner",
+        "html": """
+<p>Einstellungen &rarr; Daten und Datenschutz &rarr; <i>Sicherung speichern</i> schreibt alle
+Produkte mit Analysen, Kampagnen und Verlauf in eine Datei. Schlüssel und Passwörter sind
+absichtlich nicht dabei - eine Sicherungsdatei wird gemailt, synchronisiert und auf Sticks
+vergessen.</p>
+<p><i>Sicherung wiederherstellen</i> zeigt vor dem Schreiben, was die Datei enthält. Fehlende
+Produkte kommen dazu, gleichnamige werden ersetzt, alles andere bleibt. Danach die Schlüssel
+unter Einstellungen neu eintragen.</p>
+<p>Die Kampagne lässt sich zusätzlich exportieren: <b>Kampagne</b> &rarr; <i>Markdown</i> als
+lesbare Checkliste mit jedem Beitrag, <i>CSV</i> für eine Tabelle.</p>
+""",
+    },
+    {
         "id": "files",
         "title": "Dateien und Technik",
         "html": """
-<p>Der Server hört ausschließlich auf <code>127.0.0.1</code> und ist aus dem Netzwerk
-nicht erreichbar. Es gibt keinen Cloud-Dienst, kein Konto und keine Telemetrie.</p>
-<p>Alles liegt als lesbares JSON neben der App. Je Produkt in
-<code>data/products/&lt;name&gt;/</code>: Communities, Warteschlange, Verlauf, Analyse,
-Strategie, Werbemittel und Startlisten. Zugangsdaten stehen in <code>config.json</code>,
-die von der Versionsverwaltung ausgeschlossen ist.</p>
-<p>Python 3.10 oder neuer genügt; Fremdbibliotheken werden nicht benutzt, damit die App
-auch in einigen Jahren noch startet.</p>
+<p>Die App startet einen kleinen Server ausschließlich auf <code>127.0.0.1</code>; aus dem
+Netz ist er nicht erreichbar, und Anfragen von fremden Seiten lehnt er ab.</p>
+<p>Alle Daten liegen als lesbares JSON in einem Ordner. Die Windows-App nutzt
+<code>%LOCALAPPDATA%\\Mutexx Production\\Mutexx Advertiser</code>; eine Kopie aus dem Quelltext
+mit einer <code>config.json</code> daneben nutzt ihren eigenen Ordner. Einstellungen &rarr;
+Daten und Datenschutz zeigt, welcher gilt. Je Produkt in
+<code>data/products/&lt;name&gt;/</code>: Communities, Kampagne, Verlauf, Analyse, Strategie,
+Werbemittel und Startlisten.</p>
+<p>Schlüssel und Passwörter stehen in <code>config.json</code>. Einmal gespeichert, zeigt die
+Oberfläche sie nie wieder an; sie werden nie mit dem Mutexx Konto abgeglichen und sind nie
+Teil einer Sicherung.</p>
+<p>Keine Telemetrie. Das Mutexx Konto ist freiwillig.</p>
 """,
     },
     {
@@ -899,17 +1082,19 @@ auch in einigen Jahren noch startet.</p>
         "title": "Grenzen, ehrlich benannt",
         "html": """
 <ul>
-  <li>Die Regel-Analyse ist eine <b>Heuristik</b>. Sie liest Muster, nicht Bedeutung.
-    Lies die Zitate, die sie dir zeigt.</li>
-  <li>Ohne API-Schlüssel sind die Texte <b>brav</b>. Sie setzen zusammen, was im Profil
-    steht, und erfinden nichts - das ist richtig, aber trocken.</li>
-  <li>Die App hat <b>keine Rückkopplung</b>. Die UTM-Kennzeichnung steht, aber niemand
-    meldet zurück, welcher Kanal tatsächlich getragen hat. Kanäle werden deshalb weiter
-    nach Stichwortdichte bewertet statt nach Ergebnissen.</li>
-  <li>Kanäle jenseits von Reddit und Foren - Lemmy, Hacker News, Discourse-Instanzen,
-    AlternativeTo - sind <b>noch nicht angebunden</b>.</li>
-  <li>Nichts hier ersetzt Kenntnis des eigenen Fachs. Die App kann dir sagen, wo die
-    Regeln Werbung verbieten. Ob dein Produkt etwas taugt, kann sie dir nicht sagen.</li>
+  <li>Die Regelanalyse ist eine <b>Heuristik</b>. Sie liest Muster, keine Bedeutung. Lies
+    die Zitate, die sie dir zeigt.</li>
+  <li>Ohne KI-Schlüssel sind die Texte <b>schlicht</b> - sie setzen zusammen, was im Profil
+    steht, und erfinden nichts. „Per Chat“ hebt das mit deinem eigenen Claude-, ChatGPT-
+    oder Gemini-Abo, Auftrag für Auftrag.</li>
+  <li>Es gibt <b>keinen Rückkanal</b>. Die UTM-Kennzeichnung ist da, aber nichts meldet
+    zurück, welcher Kanal tatsächlich getragen hat.</li>
+  <li><b>Stack Exchange, AlternativeTo und Product Hunt</b> sind noch nicht angebunden.
+    Reddits API braucht Reddits Freigabe.</li>
+  <li>Der Windows-Installer ist <b>nicht code-signiert</b>, deshalb warnt SmartScreen bei
+    der ersten Installation. Updates sind signiert - das ist etwas anderes.</li>
+  <li>Nichts davon ersetzt, das eigene Feld zu kennen. Die App sagt dir, wo die Regeln
+    Werbung verbieten. Ob dein Produkt gut ist, sagt sie dir nicht.</li>
 </ul>
 """,
     },
