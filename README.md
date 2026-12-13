@@ -65,10 +65,15 @@ read the interface in English.
 
 ## State
 
-**Version 0.7.** What works:
+**Version 0.9.** What works:
 
 * **A Windows app** - installer, its own window, Python included, nothing else to
   install. Updates are checked at start, signed, and installed after asking
+* **A chat that operates the app** - a column on the right where Claude (through your own
+  subscription via Claude Code, or the API), ChatGPT or Gemini does the work you would click:
+  profile, analysis, channels and budget, copy within the limits, campaign. Everything that
+  publishes or deletes waits for your click on a card. See
+  [docs/claude-in-der-app.md](docs/claude-in-der-app.md)
 * **Claude, ChatGPT or Gemini - by API key or with your own subscription.** With a key
   for Anthropic, OpenAI or Google Gemini the app writes on its own. Without one, "via chat"
   opens Claude (web or desktop app), ChatGPT or Gemini with the request ready; you send it
@@ -106,8 +111,8 @@ read the interface in English.
 * **Fully automatic publishing** to your own Discord and Mastodon channels - always
   behind a confirmation, and without ever cutting the link off a long post
 * **Safety catch** against exceeding the daily limit and against repeats
-* Full manual inside the interface, 26 chapters, in both languages
-* 259 tests, no network needed to run them, run on every push
+* Full manual inside the interface, 27 chapters, in both languages
+* 304 tests, no network needed to run them, run on every push
 
 Stated honestly, what is missing:
 
@@ -475,11 +480,13 @@ Start.bat                  Windows launcher
 start.py                   entry point
 config.example.json        example configuration
 docs/ROADMAP.md            where the tool is going
+docs/claude-in-der-app.md  the chat column: brains, tools, limits
 
 advertiser/core.py         HTTP, rate limiting, configuration, storage
 advertiser/i18n.py         translation catalogue and machinery
 advertiser/i18n_content.py translation catalogue, long form: channels and assets
 advertiser/i18n_ui.py      translation catalogue, interface shell
+advertiser/i18n_chat.py    translation catalogue, chat column and Settings > AI
 advertiser/manual.py       the in-app manual, both languages
 advertiser/products.py     product profiles and migration
 advertiser/analysis.py     product analysis: read the page, keywords, guess category
@@ -497,6 +504,8 @@ advertiser/aggregators.py  Hacker News and Lobsters, read-only - the topic's rec
 advertiser/publish.py      owned channels, posting assistant, safety catch
 advertiser/account.py      Mutexx account: sign-in and optional sync
 advertiser/server.py       local server
+advertiser/chat/           the chat: conversation, the four brains, tools, proposals,
+                           MCP server (start.py --mcp), anweisung.md (the instruction)
 advertiser/ui.html         interface
 
 tests/                     python -m unittest discover -s tests

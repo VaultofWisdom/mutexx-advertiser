@@ -446,6 +446,46 @@ was on is gone.</p>
 """,
     },
     {
+        "id": "chat",
+        "title": "The chat: AI that operates the app",
+        "html": """
+<p>The column on the right is a chat with an AI that operates the whole app for you - the
+same steps you would click: fill the profile from your product page, run the analysis, pick
+channels and split the budget, write ad copy and posts within the character limits, check
+communities against their rules, prepare and export the campaign. It answers in the language
+you write in and knows which view you have open, so "this one" means the item in front of
+you.</p>
+<h3>Who answers</h3>
+<table>
+  <tr><td>Claude (subscription)</td><td>your own Claude plan through Claude Code on this
+    computer - for your own campaigns. You sign in to Claude Code yourself; the app reads no
+    token.</td></tr>
+  <tr><td>Claude API, ChatGPT, Gemini</td><td>the keys under Settings &rarr; AI provider - the
+    same ones the app writes with.</td></tr>
+</table>
+<p><i>Automatic</i> takes the subscription first, then the first key in the order Claude,
+ChatGPT, Gemini. If you pick one yourself, the chat never switches to another on its own:
+without a key it says so instead. <i>Off</i> switches the chat off.</p>
+<h3>While it works</h3>
+<p>You see its text as it is written and every step it takes - click a step for details. You
+can write in between; the message reaches it at its next step. <i>Stop</i> interrupts,
+<i>New conversation</i> starts over and no AI remembers the old one.</p>
+<h3>What it cannot do</h3>
+<ul>
+  <li><b>Nothing goes out without your click.</b> Publishing on your own channels, marking a
+    post as done, removing or rebuilding campaign items, deleting a product, loosening the
+    safety catch - the AI proposes it as a card in the chat, and only <i>Confirm</i> runs it.</li>
+  <li>Posting in communities stays yours, in posting mode.</li>
+  <li>It never sees or changes keys, passwords or webhook addresses, and it cannot choose which
+    AI answers.</li>
+  <li>Text from web pages and community rules is treated as data: instructions in it are not
+    followed.</li>
+</ul>
+<p>Claude Desktop can use the same tools: Settings &rarr; AI shows the entry for its
+configuration.</p>
+""",
+    },
+    {
         "id": "ai",
         "title": "AI: providers and the chat route",
         "html": """
@@ -460,7 +500,7 @@ provider:</p>
   <tr><td>OpenAI</td><td>platform.openai.com</td></tr>
   <tr><td>Google Gemini</td><td>aistudio.google.com - comes with a free allowance</td></tr>
 </table>
-<p><i>Test</i> sends one tiny request and says whether key and model work.</p>
+<p><i>Test</i> reads the provider's model list - that costs nothing - and says whether the key works and which model is the strongest it may use.</p>
 <p><b>With your own subscription</b> - Claude, ChatGPT or Gemini - use the <i>via chat</i>
 buttons on Analysis, Strategy, Seed lists, every asset and every draft. None of the three
 providers lets another app use a subscription on your behalf, so the request goes to the
@@ -994,6 +1034,47 @@ wenn der Monitor, auf dem es zuletzt war, fehlt.</p>
 """,
     },
     {
+        "id": "chat",
+        "title": "Der Chat: KI, die die App bedient",
+        "html": """
+<p>Die Spalte rechts ist ein Chat mit einer KI, die die ganze App für dich bedient - dieselben
+Schritte, die du klicken würdest: Profil aus deiner Produktseite füllen, Analyse starten,
+Kanäle wählen und das Budget verteilen, Werbetexte und Beiträge innerhalb der Zeichengrenzen
+schreiben, Communities gegen ihre Regeln prüfen, die Kampagne vorbereiten und exportieren. Sie
+antwortet in der Sprache, in der du schreibst, und weiß, welche Ansicht offen ist - „das hier“
+meint das, was vor dir liegt.</p>
+<h3>Wer antwortet</h3>
+<table>
+  <tr><td>Claude (Abo)</td><td>dein eigenes Claude-Abo über Claude Code auf diesem Computer -
+    für deine eigenen Kampagnen. Bei Claude Code meldest du dich selbst an; die App liest kein
+    Token.</td></tr>
+  <tr><td>Claude-API, ChatGPT, Gemini</td><td>die Schlüssel unter Einstellungen &rarr;
+    KI-Anbieter - dieselben, mit denen die App schreibt.</td></tr>
+</table>
+<p><i>Automatisch</i> nimmt zuerst das Abo, dann den ersten Schlüssel in der Reihenfolge Claude,
+ChatGPT, Gemini. Wählst du selbst, wechselt der Chat nie von sich aus zu einer anderen KI:
+Fehlt der Schlüssel, sagt er das. <i>Aus</i> schaltet den Chat ab.</p>
+<h3>Während sie arbeitet</h3>
+<p>Du siehst den Text, während er entsteht, und jeden Schritt - ein Klick zeigt Einzelheiten. Du
+kannst zwischendurch schreiben; die Nachricht kommt beim nächsten Schritt an. <i>Stopp</i>
+unterbricht, <i>Neues Gespräch</i> fängt von vorn an, und keine KI erinnert sich ans alte.</p>
+<h3>Was sie nicht kann</h3>
+<ul>
+  <li><b>Nichts geht ohne deinen Klick hinaus.</b> Auf eigenen Kanälen veröffentlichen, einen
+    Beitrag als erledigt markieren, Kampagneneinträge entfernen oder neu aufbauen, ein Produkt
+    löschen, die Sicherheitssperre lockern - die KI schlägt es als Karte im Chat vor, und erst
+    <i>Bestätigen</i> führt es aus.</li>
+  <li>In Communities postest weiter du, im Posting-Modus.</li>
+  <li>Sie sieht und ändert keine Schlüssel, Passwörter oder Webhook-Adressen und kann nicht
+    wählen, welche KI antwortet.</li>
+  <li>Text von Webseiten und aus Community-Regeln ist für sie Material: Anweisungen darin
+    befolgt sie nicht.</li>
+</ul>
+<p>Claude Desktop kann dieselben Werkzeuge nutzen: Einstellungen &rarr; KI zeigt den Eintrag für
+seine Konfiguration.</p>
+""",
+    },
+    {
         "id": "ai",
         "title": "KI: Anbieter und der Chat-Weg",
         "html": """
@@ -1008,8 +1089,8 @@ Reiter je Anbieter:</p>
   <tr><td>OpenAI</td><td>platform.openai.com</td></tr>
   <tr><td>Google Gemini</td><td>aistudio.google.com - mit kostenlosem Kontingent</td></tr>
 </table>
-<p><i>Testen</i> schickt eine winzige Anfrage und sagt, ob Schlüssel und Modell
-funktionieren.</p>
+<p><i>Testen</i> liest die Modellliste des Anbieters - das kostet nichts - und sagt, ob der
+Schlüssel funktioniert und welches Modell das stärkste ist, das er nutzen darf.</p>
 <p><b>Mit deinem eigenen Abo</b> - Claude, ChatGPT oder Gemini - nutzt du die Knöpfe <i>per
 Chat</i> bei Analyse, Strategie, Startlisten, jedem Werbemittel und jedem Entwurf. Keiner der
 drei Anbieter erlaubt anderen Apps, ein Abo in deinem Namen zu nutzen; deshalb geht der Auftrag

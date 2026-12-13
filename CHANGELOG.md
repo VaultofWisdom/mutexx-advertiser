@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.9.0
+
+* **A chat in the app that operates it.** A column on the right of every view: the AI
+  reads the product page, fills the profile, runs the analysis, picks channels and splits
+  the budget, writes ad copy and posts within the character limits, checks communities
+  against their rules, and prepares and exports the campaign - through 41 tools that cover
+  what the interface can do. Live text, every step visible and expandable, interjections
+  while it works, a stop button, suggestions for the open view. The conversation lives in
+  the app and survives a restart. Preview with a made-up conversation: `?chat=demo`.
+* **Four brains, one instruction.** Claude through your own subscription (Claude Code on
+  this computer, sealed off: its own instruction, only the app's tools, no CLAUDE.md, no
+  inherited keys), the Claude API, ChatGPT or Gemini with the keys the app already writes
+  with. *Automatic* takes the subscription, then the first key; a choice you make never
+  switches to another provider on its own.
+* **Nothing goes out without a click.** Publishing on owned channels, marking posts,
+  removing or rebuilding campaign items, deleting a product, loosening the safety catch and
+  deleting synced data are proposals: a card in the chat that names the targets from the
+  app's own data, run only on *Confirm*. No tool posts, pays, or touches a key. Text from
+  web pages and community rules goes to the AI marked as third-party data.
+* **The AI writes through the app's own checks.** It gets exactly the request the app would
+  send to a provider and hands its answer back through the same length check - no second
+  prompt, no second bill.
+* **MCP server** (`start.py --mcp`): Claude Code uses it, and Claude Desktop can - Settings
+  > AI shows the entry.
+* **Settings > AI**: subscription status with sign-in and re-check, the brain choice, Claude
+  Desktop. *Test* now reads the provider's model list - free - and names the strongest
+  model the key may use.
+* **New mark**: the Advertiser megaphone in the house style (three traces, one via, into
+  Mutexx violet) - app icons in every size, installer header and side images, README banner,
+  and in the chat header.
+* The page's breakpoints follow the main column instead of the window, so the layout holds
+  with the chat open. Below 1100 px the chat is a drawer.
+* Manual: new chapter on the chat.
+* Fixed: tool schemas lost every property called `title`.
+
 ## 0.8.0
 
 * **Backup and restore.** Settings > Data saves every product with its analysis,

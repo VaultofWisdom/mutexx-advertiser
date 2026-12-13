@@ -150,13 +150,30 @@ Werkzeuge, die bloß Dateien lesen und schreiben; Jobs, Chat und Vorschläge sag
 }
 ```
 
-## Stand
+## Prüfen
 
-- Backend fertig: Gesprächskern, vier Gehirne, 41 Werkzeuge, propose_action, MCP-Server,
-  Routen, EN/DE-Texte (`advertiser/i18n_chat.py`).
-- Noch offen in diesem Zwischenstand: Chatspalte und Einstellungen → KI in
-  `advertiser/ui.html`, `tests/test_chat.py`, Version 0.9.0, CHANGELOG, README,
-  Rauchtest mit Claude Code.
-- Abweichung vom Bauplan: Die API-Schlüssel liegen weiter im Klartext in `config.json`
-  (wie seit 0.7); der Bauplan sieht verschlüsselte Ablage vor (DPAPI, wie das
-  Kontotoken in `account.py`). Eigene Aufgabe.
+- `python -m unittest discover -s tests` – darunter `tests/test_chat.py` (45 Tests): Gehirnwahl
+  ohne Rückfall, Kontextzeile, Schemata, keine handelnden Werkzeuge, propose_action, Gespräch,
+  Claude-Code-Befehl, API-Stream, MCP, Werkzeugbrücke, Routen. Kein Test startet Claude Code
+  oder ruft einen Anbieter.
+- Aussehen ohne KI: `http://127.0.0.1:8777/?chat=demo` zeigt ein ausgedachtes Gespräch mit
+  Schritten, Live-Text und einer offenen Vorschlagskarte.
+- Echter Lauf: in einem Wegwerf-Datenordner starten (`MUTEXX_ADVERTISER_HOME=…`), im Chat
+  „Lege ein Produkt … an und zeig es mir“. Erwartet: `save_product`, `show_in_app`, die
+  Produktansicht öffnet sich, das Profil ist gefüllt.
+
+## Stand (0.9.0)
+
+- Fertig: Gesprächskern, vier Gehirne, 41 Werkzeuge, propose_action mit sieben Arten,
+  MCP-Server, Chatspalte, Einstellungen → KI, EN/DE, Handbuchkapitel „Der Chat“.
+- Rauchtest am 13.12.2026 mit Claude Code (Max-Abo) im Wegwerf-Datenordner: Produkt über
+  MCP angelegt, Profil per `show_in_app` geöffnet, Antwort auf Deutsch, 17 s.
+- Ungetestet mit echten Schlüsseln: Claude-API, ChatGPT, Gemini (auf Conelly sind keine
+  hinterlegt). Die Wege folgen Familiar (`brain_rest.py`) und der Claude-API-Doku; die
+  Stream-Verarbeitung ist mit einem aufgezeichneten Stream getestet.
+- Abweichungen vom Bauplan:
+  - Die API-Schlüssel liegen weiter im Klartext in `config.json` (wie seit 0.7); der Bauplan
+    sieht verschlüsselte Ablage vor (DPAPI, wie das Kontotoken in `account.py`). Eigene
+    Aufgabe.
+  - ChatGPT und Gemini zeigen ihren Text rundenweise statt Wort für Wort.
+  - Der Knopf heißt weiter „Testen“, prüft aber jetzt wie im Bauplan über die Modellliste.
