@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import threading
 import time
 import traceback
@@ -204,6 +205,10 @@ def brains_overview(config: dict, fresh: bool = False) -> dict:
         "keys": keys,
         "models": {provider: str((config.get(provider) or {}).get("model") or "")
                    for provider in KEY_ORDER},
+        # The entry for Claude Desktop's mcpServers - paths only, no secret.
+        "mcp": {"command": sys.executable,
+                "args": [os.path.join(core.APP_DIR, "start.py"), "--mcp"],
+                "env": {"MUTEXX_ADVERTISER_HOME": core.HOME_DIR}},
     }
 
 

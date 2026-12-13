@@ -461,6 +461,126 @@ dialog.cai{width:min(640px,calc(100vw - 32px))}
   place-items:center;font-size:12.5px;flex:none;margin-top:4px}
 .cai textarea{font-size:12.5px}
 
+/* ---------- Chat column ----------
+   A third column on the right, as in every Mutexx product (see _KI/README.md):
+   clamp(20rem,22vw,30rem), collapsible, a drawer on narrow windows. The page
+   only draws it - the conversation lives in the backend. */
+:root{--chat:clamp(20rem,22vw,30rem)}
+body.chat-closed{--chat:0px}
+.app{grid-template-columns:var(--side) minmax(0,1fr) var(--chat)}
+main{container:main/inline-size}
+.chat{display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--line);
+  background:linear-gradient(180deg,#0f0f16,#0b0b11);position:relative;z-index:6}
+body.chat-closed .chat{display:none}
+.chat-head{display:flex;align-items:center;gap:10px;padding:12px 12px 11px 14px;border-bottom:1px solid var(--line)}
+.chat-mark{width:25px;height:28px;flex:none;filter:drop-shadow(0 6px 14px rgba(147,54,234,.35))}
+.chat-who{flex:1;min-width:0}
+.chat-who b{display:block;font-size:13.5px;font-weight:650;line-height:1.2;letter-spacing:-.01em}
+.chat-who select{margin-top:4px;width:100%;padding:3px 28px 3px 8px;font-size:12px;border-radius:8px;
+  background-position:right 8px center}
+.chat-log{flex:1;overflow:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;
+  scrollbar-width:thin;scrollbar-color:#2c2c38 transparent}
+.cm{font-size:13.5px;line-height:1.58;overflow-wrap:anywhere;min-width:0}
+.cm.you{align-self:flex-end;max-width:88%;background:var(--panel-3);border:1px solid var(--line-2);
+  padding:7px 12px;border-radius:14px 14px 4px 14px;white-space:pre-wrap}
+.cm.ai{color:#e7e7ef}
+.cm.ai p{margin:0 0 8px}
+.cm.ai>:last-child{margin-bottom:0}
+.cm.ai ul,.cm.ai ol{margin:2px 0 8px;padding-left:20px}
+.cm.ai li{margin:2px 0}
+.cm.ai h4{margin:10px 0 4px;font-size:13.5px;font-weight:650}
+.cm.ai code{font-family:var(--mono);font-size:12px;background:var(--panel-2);padding:1px 5px;border-radius:5px}
+.cm.ai pre{margin:0 0 8px;padding:8px 10px;background:var(--panel-2);border-radius:9px;overflow:auto;
+  font:12px/1.5 var(--mono);white-space:pre-wrap}
+.caret{display:inline-block;width:7px;height:14px;margin-left:2px;vertical-align:-2px;
+  background:var(--indigo-soft);border-radius:1px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.csteps{display:flex;flex-direction:column;gap:4px}
+.cstep{border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.015);font-size:12.5px}
+.cstep summary{display:flex;align-items:center;gap:8px;padding:5px 9px;cursor:pointer;list-style:none;
+  color:var(--muted);min-width:0}
+.cstep summary::-webkit-details-marker{display:none}
+.cstep summary:hover{color:var(--text)}
+.cstep .tool{font-family:var(--mono);font-size:11.5px;color:var(--text);flex:none}
+.cstep .args{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted-2)}
+.cstep .st{width:14px;height:14px;flex:none;display:grid;place-items:center}
+.cstep .st .ic{width:13px;height:13px;stroke-width:2.6}
+.cstep .st .spin{width:11px;height:11px;border-width:2px}
+.cstep.ok .st{color:var(--green-t)}
+.cstep.err .st{color:var(--red-t)}
+.cstep pre{margin:0;padding:8px 10px;border-top:1px solid var(--line);max-height:240px;overflow:auto;
+  font:11.5px/1.5 var(--mono);color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.cnote{align-self:center;font-size:12px;color:var(--muted);text-align:center;padding:1px 8px;max-width:96%}
+.cnote.warn{color:var(--yellow-t)}
+.cnote.error{color:var(--red-t)}
+.cthink{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted-2)}
+.cthink .spin{width:12px;height:12px}
+.cact{border-radius:14px;padding:1px;background:linear-gradient(135deg,rgba(152,16,250,.7),rgba(79,57,246,.5))}
+.cact:not(.open){background:var(--line-2)}
+.cact-in{border-radius:13px;background:#14141c;padding:12px 13px}
+.cact h4{margin:0;font-size:13.5px;display:flex;gap:7px;align-items:center;font-weight:650}
+.cact h4 .ic{color:var(--violet-soft)}
+.cact .why{color:var(--muted);font-size:12.5px;margin:4px 0 0}
+.cact dl{margin:10px 0 0;display:grid;gap:7px}
+.cact dt{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
+.cact dd{margin:1px 0 0;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}
+.cact .res{margin-top:9px;font-size:12.5px}
+.cact .row{margin-top:11px;flex-wrap:nowrap}
+.cact .state{font-size:12px;color:var(--muted)}
+.cact.done .state{color:var(--green-t)}
+.cact.failed .state{color:var(--red-t)}
+.chat-empty{margin:auto 0;padding:6px 2px}
+.chat-empty .chat-mark{width:34px;height:38px;margin-bottom:10px}
+.chat-empty b{display:block;font-size:15.5px;letter-spacing:-.01em;margin-bottom:4px}
+.chat-empty p{color:var(--muted);font-size:13px;margin:0 0 8px;line-height:1.55}
+.chat-starter{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line-2);
+  background:var(--panel);color:var(--text);font:inherit;font-size:13px;line-height:1.45;padding:9px 12px;
+  border-radius:12px;cursor:pointer;margin-top:8px}
+.chat-starter .ic{color:var(--violet-soft);margin-top:1px}
+.chat-starter:hover{border-color:var(--indigo-soft);background:rgba(124,134,255,.06)}
+.chat-setup{border:1px solid rgba(254,154,0,.35);background:rgba(254,154,0,.07);border-radius:12px;
+  padding:10px 12px;font-size:12.5px;color:var(--yellow-t);margin-top:10px}
+.chat-setup .btn{margin-top:8px}
+.chat-foot{border-top:1px solid var(--line);padding:8px 12px 12px}
+.chat-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);min-height:0}
+.chat-status:not(:empty){margin-bottom:8px;min-height:26px}
+.chat-status .spin{width:12px;height:12px}
+.chat-suggest{display:flex;gap:6px;flex-wrap:wrap}
+.chat-suggest:not(:empty){margin-bottom:8px}
+.chat-suggest button{border:1px solid var(--line-2);background:none;color:var(--muted);font:inherit;font-size:12px;
+  padding:3px 10px;border-radius:999px;cursor:pointer;text-align:left}
+.chat-suggest button:hover{color:var(--text);border-color:var(--indigo-soft)}
+.chat-box{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--line-2);border-radius:14px;
+  background:var(--bg-2);padding:6px 6px 6px 12px}
+.chat-box:focus-within{border-color:var(--indigo)}
+.chat-box textarea{flex:1;border:0;background:none;resize:none;padding:5px 0;max-height:170px;min-height:24px;
+  font:inherit;font-size:13.5px;line-height:1.5;color:var(--text);outline:none;box-shadow:none}
+.chat-box textarea:focus,.chat-box textarea:hover{border:0;box-shadow:none}
+.chat-send{background:var(--grad);border:0;color:#fff}
+.chat-send:hover{color:#fff;filter:brightness(1.12)}
+.chat-send:disabled{opacity:.4;filter:none;cursor:not-allowed}
+.chat-toggle.on{border-color:var(--indigo-soft);color:var(--text)}
+.chat-demo{font-size:11.5px;color:var(--yellow-t);padding:6px 14px;border-bottom:1px solid var(--line);
+  background:rgba(254,154,0,.06)}
+#toasts,.upd{right:calc(var(--chat) + 22px)}
+
+/* Settings -> AI */
+.ai-code-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--grey)}
+.ai-dot.ok{background:var(--green)}
+.ai-dot.warn{background:var(--yellow)}
+.ai-dot.busy{background:var(--indigo-soft);animation:spin 1s linear infinite;border-radius:2px}
+.mcp-snippet{margin:8px 0 0;padding:10px 12px;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;
+  font:12px/1.5 var(--mono);color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+
+@media (max-width:1100px){
+  body{--chat:0px}
+  .app{grid-template-columns:var(--side) minmax(0,1fr)}
+  .chat,body.chat-closed .chat{display:flex;position:fixed;inset:0 0 0 auto;width:min(420px,92vw);z-index:65;
+    transform:translateX(102%);transition:transform .25s ease;box-shadow:-30px 0 80px rgba(0,0,0,.7)}
+  .chat.open,body.chat-closed .chat.open{transform:none}
+}
+
 /* ---------- Responsive ---------- */
 @media (max-height:820px){
   .brand{padding:12px 14px 8px}
@@ -491,11 +611,11 @@ dialog.cai{width:min(640px,calc(100vw - 32px))}
 .upd .row{margin-top:14px}
 .upd .progress{margin:14px 0 6px}
 
-@media (max-width:1180px){
+@container main (max-width:880px){
   .steps{grid-template-columns:repeat(4,minmax(0,1fr))}
   .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width:1000px){
+@container main (max-width:700px){
   .split,.grid2,.grid3{grid-template-columns:1fr}
   .detail{position:static}
   .manual{grid-template-columns:1fr}
@@ -530,6 +650,8 @@ dialog.cai{width:min(640px,calc(100vw - 32px))}
 </style>
 </head>
 <body>
+<!-- The Advertiser mark (_Marke/Advertiser/logo/zeichen-mikro.svg), defined once and used by the chat header -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><mask id="m-advertiser-z-mikro" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><path d="M360.8,378.6 L600.8,247.4 A40,40 0 0 1 660,282.5 L660,637.5 A40,40 0 0 1 600.8,672.6 L360.8,541.4 A40,40 0 0 1 340,506.3 L340,413.7 A40,40 0 0 1 360.8,378.6 Z" fill="none" stroke="#fff" stroke-width="150" stroke-linecap="round" stroke-linejoin="round"/><path d="M340,460 L225,460" fill="none" stroke="#fff" stroke-width="150" stroke-linecap="round" stroke-linejoin="round"/><path d="M445,600 L445,800" fill="none" stroke="#fff" stroke-width="150" stroke-linecap="round" stroke-linejoin="round"/><circle cx="220" cy="460" r="118" fill="#fff"/></mask><linearGradient id="v-advertiser-z-mikro" x1="300" y1="170" x2="700" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0.000" stop-color="#ffe0d5"/><stop offset="0.083" stop-color="#ffd5c5"/><stop offset="0.167" stop-color="#ffc9b4"/><stop offset="0.250" stop-color="#ffbda4"/><stop offset="0.333" stop-color="#ffb192"/><stop offset="0.417" stop-color="#ffa480"/><stop offset="0.500" stop-color="#ff8f81"/><stop offset="0.583" stop-color="#ff7689"/><stop offset="0.667" stop-color="#f7609a"/><stop offset="0.750" stop-color="#e551af"/><stop offset="0.833" stop-color="#cf46c5"/><stop offset="0.917" stop-color="#b33dd9"/><stop offset="1.000" stop-color="#9336ea"/></linearGradient></defs><symbol id="adv-mark" viewBox="47.7 0 904.7 1000"><g transform="translate(500,500) scale(1.27119) translate(-418.5,-521)"><rect width="1000" height="1000" fill="url(#v-advertiser-z-mikro)" mask="url(#m-advertiser-z-mikro)"/></g></symbol></svg>
 <div class="app">
   <aside class="side" id="side">
     <div class="brand">
@@ -562,6 +684,7 @@ dialog.cai{width:min(640px,calc(100vw - 32px))}
         </div>
         <button class="btn ghost" id="scanBtn"></button>
         <button class="btn" id="runAllBtn"></button>
+        <button class="icon-btn chat-toggle" id="chatToggle" data-i18n-title="chat.expand"></button>
       </div>
     </header>
 
@@ -826,9 +949,27 @@ dialog.cai{width:min(640px,calc(100vw - 32px))}
             </div>
           </div>
         </div>
+        <div class="card" id="aiCard">
+          <h2><svg class="chat-mark" viewBox="47.7 0 904.7 1000" aria-hidden="true" style="width:20px;height:22px"><use href="#adv-mark"/></svg><span data-i18n="chat.settings.title"></span></h2>
+          <p class="card-sub" data-i18n="chat.settings.intro"></p>
+          <div id="aiCode"></div>
+          <div id="aiCodeMsg"></div>
+          <div class="divider"></div>
+          <b class="small" data-i18n="chat.settings.choice_title"></b>
+          <p class="hint small" style="margin:4px 0 10px" data-i18n="chat.settings.choice_note"></p>
+          <div class="chips" id="aiChoice" role="radiogroup"></div>
+          <div class="row small muted" id="aiActive" style="margin-top:10px;gap:8px"></div>
+          <div class="divider"></div>
+          <details><summary class="small" style="cursor:pointer"><b data-i18n="chat.settings.mcp_title"></b></summary>
+            <p class="hint small" style="margin:8px 0 0" data-i18n="chat.settings.mcp_note"></p>
+            <pre class="mcp-snippet" id="aiMcp"></pre>
+            <button class="btn ghost sm" id="aiMcpCopy" style="margin-top:8px"></button>
+          </details>
+        </div>
         <div class="card">
           <h2 data-i18n="settings.anthropic"></h2>
           <p class="card-sub" data-i18n="settings.anthropic_hint"></p>
+          <p class="hint small" style="margin:-8px 0 14px" data-i18n="chat.settings.keys_note"></p>
           <div class="chips" id="aiTabs" role="tablist" style="margin-bottom:14px"></div>
           <div data-ai="anthropic" class="fields">
             <label class="field"><span data-i18n="settings.api_key"></span><input id="cfgApiKey" type="password" autocomplete="off" placeholder="sk-ant-...">
@@ -905,6 +1046,30 @@ dialog.cai{width:min(640px,calc(100vw - 32px))}
       </section>
     </main>
   </div>
+
+  <!-- Chat column: the conversation lives in the backend (advertiser/chat). -->
+  <aside class="chat" id="chat" aria-labelledby="chatTitle">
+    <div class="chat-head">
+      <svg class="chat-mark" viewBox="47.7 0 904.7 1000" role="img" data-i18n-title="chat.mark_alt"><use href="#adv-mark"/></svg>
+      <div class="chat-who">
+        <b id="chatTitle" data-i18n="chat.header"></b>
+        <select id="chatBrain" data-i18n-title="chat.picker"></select>
+      </div>
+      <button class="icon-btn sm" id="chatNew" data-i18n-title="chat.new"></button>
+      <button class="icon-btn sm" id="chatHide" data-i18n-title="chat.collapse"></button>
+    </div>
+    <div class="chat-demo" id="chatDemo" data-i18n="chat.demo_note" hidden></div>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="chat-foot">
+      <div class="chat-status" id="chatStatus" aria-live="polite"></div>
+      <p class="hint small" id="chatQueued" data-i18n="chat.queued" style="margin:-4px 0 8px" hidden></p>
+      <div class="chat-suggest" id="chatSuggest"></div>
+      <div class="chat-box">
+        <textarea id="chatInput" rows="1" data-i18n-ph="chat.placeholder"></textarea>
+        <button class="icon-btn sm chat-send" id="chatSend" data-i18n-title="chat.send"></button>
+      </div>
+    </div>
+  </aside>
 </div>
 
 <!-- Posting mode -->
@@ -986,6 +1151,9 @@ const ICON = {
   hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
   calendar:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
   refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+  up:'<path d="M12 19V5M5 12l7-7 7 7"/>',
   link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
 };
 const ic = (name, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]||''}</svg>`;
@@ -1307,6 +1475,8 @@ function render(){
   renderAccount();
   renderJob();
   renderVersionTag();
+  renderChat();
+  renderAiCard();
 }
 
 /* ---------- Language ---------- */
@@ -2821,7 +2991,7 @@ $('aiTest').onclick = async () => {
   $('aiMsg').innerHTML = `<div class="row muted small" style="margin-top:12px"><div class="spin"></div>${esc(t('status.running'))}</div>`;
   // Save first: the key typed into the field is what should be tested.
   await $('saveCfg').onclick();
-  const res = await api('/api/ai/test', {provider: AI_TAB});
+  const res = await api('/api/chat/test', {provider: AI_TAB});
   $('aiMsg').innerHTML = note(res.ok ? 'ok' : 'bad', esc(tr(res.detail) || res.error || ''));
 };
 
@@ -2895,10 +3065,450 @@ window.addEventListener('beforeunload', (e) => {
 });
 
 /* =====================================================================
+   Chat column. The conversation lives in the backend (advertiser/chat):
+   this polls /api/chat/state, draws what changed and sends what the user
+   types, together with where they are looking. It never talks to an AI.
+   ===================================================================== */
+const CHAT = {epoch:'', rev:0, entries:[], working:false, live:'', brain:'', pending:0,
+  started:0, finished:0, showSeen:null, brains:null, closed:false, demo:false,
+  timer:null, drawn:'', loaded:false, stick:true};
+const CHAT_BRAINS = ['auto', 'claude-code', 'anthropic', 'openai', 'gemini', 'off'];
+const CHAT_NARROW = matchMedia('(max-width:1100px)');
+/* Tools that only read: their results change nothing on the page. */
+const CHAT_READ_ONLY = new Set(['app_status','read_manual','show_in_app','list_products','get_product',
+  'get_analysis','read_web_page','get_strategy','get_writing_task','list_assets','get_asset','get_seeds',
+  'job_status','list_communities','get_community','draft_post','get_campaign','check_posting',
+  'get_history','list_owned_channels','get_settings','account_status','propose_action','export_campaign']);
+const MARK = (cls='chat-mark') =>
+  `<svg class="${cls}" viewBox="47.7 0 904.7 1000" aria-hidden="true"><use href="#adv-mark"/></svg>`;
+
+const chatBrains = () => CHAT.brains || STATE.chat || null;
+const chatBrainName = (id) => t('chat.brain.' + (id || 'none'));
+const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
+function chatReady(id, b){
+  if (!b) return false;
+  if (id === 'claude-code') return !!(b.code || {}).logged_in;
+  if (id in (b.keys || {})) return !!b.keys[id];
+  return true;
+}
+function chatDur(sec){
+  sec = Math.max(0, Math.round(sec || 0));
+  return sec < 60 ? `${sec} s` : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} min`;
+}
+
+/* A small, safe Markdown: everything is escaped first, then a handful of marks
+   become tags. Links only for http(s). */
+function chatInline(s){
+  return esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      (m, label, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`)
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,!?:;])/g,
+      (m, pre, url) => `${pre}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+}
+function chatMd(text){
+  const out = [];
+  let list = null, para = [], code = null;
+  const flushPara = () => { if (para.length) out.push(`<p>${para.map(chatInline).join('<br>')}</p>`); para = []; };
+  const flushList = () => { if (list) out.push(`<${list.tag}>${list.items.map(i => `<li>${chatInline(i)}</li>`).join('')}</${list.tag}>`); list = null; };
+  for (const raw of String(text || '').replace(/\r/g, '').split('\n')){
+    if (code !== null){
+      if (/^\s*```/.test(raw)){ out.push(`<pre>${esc(code.join('\n'))}</pre>`); code = null; }
+      else code.push(raw);
+      continue;
+    }
+    if (/^\s*```/.test(raw)){ flushPara(); flushList(); code = []; continue; }
+    const line = raw.trimEnd();
+    const bullet = line.match(/^\s*[-*•]\s+(.*)$/), number = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    const head = line.match(/^\s*#{1,4}\s+(.*)$/);
+    if (!line.trim()){ flushPara(); flushList(); }
+    else if (head){ flushPara(); flushList(); out.push(`<h4>${chatInline(head[1])}</h4>`); }
+    else if (bullet || number){
+      flushPara();
+      const tag = bullet ? 'ul' : 'ol';
+      if (!list || list.tag !== tag){ flushList(); list = {tag, items:[]}; }
+      list.items.push((bullet || number)[1]);
+    }
+    else { flushList(); para.push(line); }
+  }
+  if (code !== null) out.push(`<pre>${esc(code.join('\n'))}</pre>`);
+  flushPara(); flushList();
+  return out.join('');
+}
+
+function chatText(value){
+  if (Array.isArray(value)) return value.map(tr).join(t('list.separator'));
+  return tr(value);
+}
+function chatActionHtml(e){
+  const open = e.state === 'open';
+  const lines = (e.lines || []).map(l =>
+    `<dt>${esc(chatText(l.label))}</dt><dd>${esc(chatText(l.text))}</dd>`).join('');
+  const state = open ? t('chat.action.waiting') : t('chat.action.state.' + e.state);
+  return `<div class="cact ${esc(e.state)}"><div class="cact-in">
+    <h4>${ic('shield', 'sm')}${esc(chatText(e.title))}</h4>
+    ${e.reason ? `<p class="why">${esc(e.reason)}</p>` : ''}
+    <dl>${lines}</dl>
+    ${e.result ? `<div class="res">${esc(chatText(e.result))}</div>` : ''}
+    <div class="row"><span class="state">${esc(state)}</span><span class="spacer"></span>
+      ${open ? `<button class="btn ghost sm" data-act-no="${esc(e.action_id)}">${esc(t('chat.action.cancel'))}</button>
+        <button class="btn sm" data-act-yes="${esc(e.action_id)}">${ic('check', 'sm')}<span>${esc(t('chat.action.confirm'))}</span></button>` : ''}
+    </div></div></div>`;
+}
+function chatStepHtml(e, open){
+  const cls = !e.done ? 'run' : e.error ? 'err' : 'ok';
+  const st = !e.done ? '<div class="spin"></div>' : ic(e.error ? 'x' : 'check');
+  const body = e.done ? `<pre>${e.args ? esc(e.args) + '\n\n' : ''}${esc(e.result || '')}</pre>` : '';
+  return `<details class="cstep ${cls}" data-step="${e.id}"${open ? ' open' : ''}>
+    <summary><span class="st">${st}</span><span class="tool">${esc(e.tool)}</span>
+      <span class="args">${esc(e.error ? t('chat.step.failed') + (e.args ? ' · ' + e.args : '') : e.args || '')}</span></summary>${body}</details>`;
+}
+
+function chatEmptyHtml(b){
+  const setup = !b || b.active ? '' : `<div class="chat-setup">${esc(t(b.choice === 'off' ? 'chat.off_note' : 'chat.none_note'))}
+    <br><button class="btn ghost sm" data-chat-setup>${ic('sliders', 'sm')}<span>${esc(t('chat.setup'))}</span></button></div>`;
+  const starters = [1, 2, 3].map(n => `<button class="chat-starter" data-chat-say="${esc(t('chat.starter.' + n))}">
+    ${ic('spark', 'sm')}<span>${esc(t('chat.starter.' + n))}</span></button>`).join('');
+  return `<div class="chat-empty">${MARK()}<b>${esc(t('chat.empty.title'))}</b>
+    <p>${esc(t('chat.empty.text'))}</p>${setup}${b && b.active ? starters : ''}</div>`;
+}
+
+function renderChatLog(){
+  const log = $('chatLog');
+  const b = chatBrains();
+  const sig = [CHAT.epoch, CHAT.rev, CHAT.working, CHAT.live.length, LANG, b && b.active, b && b.choice].join('|');
+  if (sig === CHAT.drawn) return;
+  CHAT.drawn = sig;
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  const openSteps = new Set([...log.querySelectorAll('details[open][data-step]')].map(d => d.dataset.step));
+  if (!CHAT.entries.length && !CHAT.working){ log.innerHTML = chatEmptyHtml(b); bindChatLog(); return; }
+  const parts = [];
+  let steps = [];
+  const flush = () => { if (steps.length) parts.push(`<div class="csteps">${steps.join('')}</div>`); steps = []; };
+  for (const e of CHAT.entries){
+    if (e.kind === 'step'){ steps.push(chatStepHtml(e, openSteps.has(String(e.id)))); continue; }
+    flush();
+    if (e.kind === 'you') parts.push(`<div class="cm you">${esc(e.text)}</div>`);
+    else if (e.kind === 'ai') parts.push(`<div class="cm ai">${chatMd(e.text)}</div>`);
+    else if (e.kind === 'note') parts.push(`<div class="cnote ${esc(e.level || '')}">${esc(tr(e.msg))}</div>`);
+    else if (e.kind === 'action') parts.push(chatActionHtml(e));
+  }
+  flush();
+  const last = CHAT.entries[CHAT.entries.length - 1];
+  if (CHAT.working && CHAT.live){
+    const html = chatMd(CHAT.live) || '<p></p>';
+    parts.push(`<div class="cm ai">${html.replace(/<\/(p|li|h4|pre)>((?:<\/(?:ul|ol)>)?)$/, '<span class="caret"></span></$1>$2')}</div>`);
+  } else if (CHAT.working && !(last && last.kind === 'step' && !last.done)){
+    parts.push(`<div class="cthink"><div class="spin"></div>${esc(t('chat.thinking'))}</div>`);
+  }
+  log.innerHTML = parts.join('');
+  bindChatLog();
+  if (atBottom || CHAT.stick){ log.scrollTop = log.scrollHeight; CHAT.stick = false; }
+}
+function bindChatLog(){
+  const log = $('chatLog');
+  log.querySelectorAll('[data-chat-say]').forEach(el => el.onclick = () => chatSend(el.dataset.chatSay));
+  log.querySelectorAll('[data-chat-setup]').forEach(el => el.onclick = () => openTab('settings'));
+  log.querySelectorAll('[data-act-yes]').forEach(el => el.onclick = () => chatDecide(el.dataset.actYes, true, el));
+  log.querySelectorAll('[data-act-no]').forEach(el => el.onclick = () => chatDecide(el.dataset.actNo, false, el));
+}
+
+function renderChatStatus(){
+  const box = $('chatStatus');
+  if (CHAT.working){
+    box.innerHTML = `<div class="spin"></div><span>${esc(t('chat.working', {time: chatDur(Date.now() / 1000 - CHAT.started)}))}</span>
+      <span class="spacer"></span><button class="btn ghost sm" id="chatStop">${ic('stop', 'sm')}<span>${esc(t('chat.stop'))}</span></button>`;
+    $('chatStop').onclick = chatStop;
+  } else if (CHAT.finished && CHAT.entries.length){
+    const last = CHAT.entries[CHAT.entries.length - 1];
+    const stopped = last && last.kind === 'note' && (last.msg || {}).key === 'chat.msg.stopped';
+    box.innerHTML = `<span>${esc(stopped ? t('chat.stopped') : t('chat.done', {time: chatDur(CHAT.finished - CHAT.started)}))}</span>`;
+  } else box.innerHTML = '';
+  $('chatQueued').hidden = !(CHAT.working && CHAT.pending);
+}
+
+function renderChatSuggest(){
+  const box = $('chatSuggest');
+  const b = chatBrains();
+  if (CHAT.working || !CHAT.entries.length || !(b && b.active)){ box.innerHTML = ''; return; }
+  const own = 'chat.suggest.' + TAB;
+  const keys = [t(own) !== own ? own : 'chat.suggest.overview', 'chat.suggest.next'];
+  box.innerHTML = keys.map(k => `<button data-chat-say="${esc(t(k))}">${esc(t(k))}</button>`).join('');
+  box.querySelectorAll('[data-chat-say]').forEach(el => el.onclick = () => chatSend(el.dataset.chatSay));
+}
+
+function renderChatHead(){
+  const b = chatBrains() || {choice:'auto', active:''};
+  $('chatBrain').innerHTML = CHAT_BRAINS.map(id => {
+    let label = chatBrainName(id);
+    if (id === 'auto') label += b.active && b.choice === 'auto' ? ' · ' + chatBrainName(b.active) : '';
+    else if (id !== 'off' && !chatReady(id, b)) label += ' – ' + t('chat.settings.not_ready');
+    return `<option value="${id}"${id === b.choice ? ' selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+  $('chatNew').innerHTML = ic('plus');
+  $('chatHide').innerHTML = ic('panel');
+  $('chatSend').innerHTML = ic('up');
+  $('chatToggle').innerHTML = ic('chat');
+  $('chatToggle').classList.toggle('on', CHAT_NARROW.matches ? $('chat').classList.contains('open') : !CHAT.closed);
+  $('chatToggle').title = t(CHAT.closed || CHAT_NARROW.matches ? 'chat.expand' : 'chat.collapse');
+  $('chatDemo').hidden = !CHAT.demo;
+}
+
+function renderChat(){
+  renderChatHead();
+  renderChatLog();
+  renderChatStatus();
+  renderChatSuggest();
+}
+
+/* Where the user is looking, for the context line. Names come from the page;
+   the backend shortens them and strips brackets. */
+function chatContext(){
+  const p = STATE.product || {};
+  let item = STATE.active_product ? (p.name || '') : '', id = STATE.active_product ? 'product:' + STATE.active_product : '';
+  if (TAB === 'communities' || TAB === 'campaign'){
+    const c = current();
+    if (c){ item = c.name; id = c.id; }
+  } else if (TAB === 'assets'){
+    const open = document.querySelector('#assetBox details[open]');
+    if (open){
+      const spec = (STATE.asset_specs || []).find(s => s.id === open.dataset.id);
+      item = spec ? t(spec.name_key) : open.dataset.id; id = open.dataset.id;
+    }
+  }
+  return {view: t('tab.' + TAB), item, id};
+}
+
+async function pollChat(){
+  clearTimeout(CHAT.timer);
+  if (CHAT.demo) return;
+  let s;
+  try {
+    const res = await fetch(`/api/chat/state?since=${CHAT.rev}&epoch=${encodeURIComponent(CHAT.epoch)}`);
+    s = await res.json();
+  } catch (e) { CHAT.timer = setTimeout(pollChat, 4000); return; }
+  applyChatState(s);
+  CHAT.timer = setTimeout(pollChat, CHAT.working ? 600 : 2500);
+}
+
+function applyChatState(s){
+  if (!s || !s.epoch) return;
+  const wasWorking = CHAT.working;
+  if (s.reset) CHAT.entries = s.entries || [];
+  else for (const e of s.entries || []){
+    const i = CHAT.entries.findIndex(x => x.id === e.id);
+    if (i >= 0) CHAT.entries[i] = e; else CHAT.entries.push(e);
+  }
+  CHAT.entries.sort((a, b) => a.id - b.id);
+  if (CHAT.entries.length > 400) CHAT.entries = CHAT.entries.slice(-400);
+  Object.assign(CHAT, {epoch: s.epoch, rev: s.rev, working: !!s.working, live: s.live || '',
+    brain: s.brain || '', pending: s.pending || 0, started: s.started_at || 0, finished: s.finished_at || 0});
+  if (s.brains){
+    const before = JSON.stringify(CHAT.brains);
+    CHAT.brains = s.brains;
+    if (before !== JSON.stringify(s.brains) && TAB === 'settings') renderAiCard();
+  }
+  // Something the AI did changed app data: reload it, the way a button would.
+  const changed = !s.reset && (s.entries || []).some(e =>
+    (e.kind === 'step' && e.done && !e.error && !CHAT_READ_ONLY.has(e.tool)) ||
+    (e.kind === 'action' && ['done', 'failed'].includes(e.state)));
+  if (CHAT.loaded && (changed || (wasWorking && !CHAT.working))) chatDataSoon();
+  if (s.show && CHAT.loaded && s.show.seq !== (CHAT.showSeen || {}).seq) chatShow(s.show);
+  CHAT.showSeen = s.show;
+  CHAT.loaded = true;
+  renderChat();
+}
+
+let CHAT_DATA_TIMER = null;
+function chatDataSoon(){
+  clearTimeout(CHAT_DATA_TIMER);
+  CHAT_DATA_TIMER = setTimeout(async () => {
+    pollJob();        // a tool may have started a job - pick it up
+    if (JOB.running || PRODUCT_DIRTY || SETTINGS_DIRTY) return;
+    if (!$('focus').hidden || $('dlg').open || $('caiDlg').open) return;
+    const a = document.activeElement;
+    if (a && $('main').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+    STATE = await api('/api/state');
+    LANG = STATE.ui_language || LANG;
+    render();
+  }, 450);
+}
+
+function chatShow(show){
+  if (!TABS.includes(show.view)) return;
+  openTab(show.view);
+  if (CHAT_NARROW.matches) $('chat').classList.remove('open');
+  if (!show.id) return;
+  // The item may have been made a moment ago - select it after the data reload.
+  setTimeout(() => {
+    if (show.view === 'communities' || show.view === 'campaign'){
+      if ((STATE.communities || []).some(c => c.id === show.id)){ SELECTED = show.id; renderCommunities(); renderDetail(); }
+    } else if (show.view === 'assets'){
+      const box = [...document.querySelectorAll('#assetBox details[data-id]')].find(d => d.dataset.id === show.id);
+      if (box){ box.open = true; box.scrollIntoView({block:'start', behavior:'smooth'}); }
+    }
+  }, 900);
+}
+
+async function chatSend(given){
+  const text = String(given ?? $('chatInput').value).trim();
+  if (!text) return;
+  if (CHAT.demo){ toast(t('chat.demo_note'), 'warn'); return; }
+  if (given === undefined){ $('chatInput').value = ''; chatGrow(); }
+  CHAT.stick = true;
+  const res = await api('/api/chat/send', {text, context: chatContext()});
+  if (res.error){
+    toast(res.error, 'err');
+    if (given === undefined){ $('chatInput').value = text; chatGrow(); }
+    return;
+  }
+  pollChat();
+}
+async function chatStop(){ if (!CHAT.demo){ await api('/api/chat/stop', {}); pollChat(); } }
+async function chatDecide(id, confirm, button){
+  if (CHAT.demo){ toast(t('chat.demo_note'), 'warn'); return; }
+  button.disabled = true;
+  const res = await api('/api/chat/action', {id, confirm});
+  if (res.error) toast(res.error, 'err');
+  pollChat();
+}
+async function setChatBrain(choice){
+  if (CHAT.demo) return;
+  const res = await api('/api/chat/choice', {brain: choice});
+  if (res.error){ toast(res.error, 'err'); return; }
+  CHAT.brains = res.brains;
+  CHAT.drawn = '';
+  renderChat();
+  renderAiCard();
+}
+function chatGrow(){
+  const box = $('chatInput');
+  box.style.height = 'auto';
+  box.style.height = Math.min(box.scrollHeight, 170) + 'px';
+}
+
+function applyChatLayout(){
+  document.body.classList.toggle('chat-closed', CHAT.closed);
+  renderChatHead();
+}
+function toggleChat(){
+  if (CHAT_NARROW.matches){ $('chat').classList.toggle('open'); renderChatHead(); }
+  else {
+    CHAT.closed = !CHAT.closed;
+    try { localStorage.setItem('advertiser.chat.closed', CHAT.closed ? '1' : '0'); } catch (e) {}
+    applyChatLayout();
+  }
+  if (!CHAT.closed || $('chat').classList.contains('open')) setTimeout(() => $('chatInput').focus(), 60);
+}
+$('chatToggle').onclick = toggleChat;
+$('chatHide').onclick = () => { if (CHAT_NARROW.matches){ $('chat').classList.remove('open'); renderChatHead(); } else toggleChat(); };
+$('chatSend').onclick = () => chatSend();
+$('chatBrain').onchange = () => setChatBrain($('chatBrain').value);
+$('chatNew').onclick = async () => {
+  if (CHAT.demo) return;
+  if (CHAT.entries.length && !(await ask({title: t('chat.new'), body: t('chat.new_confirm'), confirm: t('chat.new')}))) return;
+  await api('/api/chat/new', {});
+  CHAT.drawn = '';
+  pollChat();
+};
+$('chatInput').addEventListener('input', chatGrow);
+$('chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); chatSend(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && CHAT_NARROW.matches && $('chat').classList.contains('open')){
+    $('chat').classList.remove('open'); renderChatHead(); }
+});
+CHAT_NARROW.addEventListener('change', () => { $('chat').classList.remove('open'); renderChatHead(); });
+// The working clock ticks even when nothing else changes.
+setInterval(() => { if (CHAT.working) renderChatStatus(); }, 1000);
+
+/* A made-up conversation for screenshots and checking the look: ?chat=demo */
+function chatDemo(){
+  const de = LANG === 'de';
+  const now = Math.floor(Date.now() / 1000);
+  CHAT.brains = {choice:'auto', active:'claude-code', reason:'', keys:{anthropic:true, openai:false, gemini:false},
+    code:{installed:true, logged_in:true, subscription:'max'}, models:{}, mcp:null};
+  CHAT.entries = [
+    {id:1, kind:'you', text: de ? 'Lies meine Produktseite und schlag mir die besten Kanäle vor.' : 'Read my product page and suggest the best channels.'},
+    {id:2, kind:'step', tool:'get_product', args:'', done:true, error:false, result:'{"name": "Sauber", "url": "https://example.com"}'},
+    {id:3, kind:'step', tool:'run_analysis', args:'', done:true, error:false, result:'{"started": "analysis"}'},
+    {id:4, kind:'step', tool:'build_strategy', args:'', done:true, error:false, result:'{"summary": "…"}'},
+    {id:5, kind:'ai', text: de
+      ? 'Die Seite beschreibt **Sauber** als Windows-Werkzeug zum Aufräumen. Am besten passen:\n\n1. **Communities** – r/windows und r/software, mit einem ehrlichen Werkstattbericht.\n2. **Google-Suchanzeigen** – 180 € für „autostart deaktivieren“ und ähnliche Suchen.\n3. **Eigene Kanäle** – die Discord-Ankündigung kann sofort raus.\n\nSoll ich die Google-Ads-Texte schreiben?'
+      : 'The page describes **Sauber** as a Windows clean-up tool. The best fits:\n\n1. **Communities** – r/windows and r/software, with an honest build story.\n2. **Google search ads** – 180 EUR on "disable autostart" and similar searches.\n3. **Owned channels** – the Discord announcement can go out now.\n\nShall I write the Google Ads copy?'},
+    {id:6, kind:'you', text: de ? 'Ja, und kündige es auf Discord an.' : 'Yes, and announce it on Discord.'},
+    {id:7, kind:'step', tool:'submit_writing', args:'task=asset, asset_id=google_search_ads', done:true, error:false, result:'{"stored": true}'},
+    {id:8, kind:'action', action_id:'demo', action:'publish_to_owned_channels', state:'open',
+      title:{key:'chat.action.publish_to_owned_channels', params:{}},
+      reason: de ? 'Ankündigung der Version 2.0' : 'Announcing version 2.0',
+      lines:[{label:{key:'chat.action.line.channels', params:{}}, text:'Discord: #announcements'},
+             {label:{key:'chat.action.line.text', params:{}}, text: de ? 'Sauber 2.0 ist da – Autostart aufräumen in zwei Klicks.' : 'Sauber 2.0 is out – clean up autostart in two clicks.'}]},
+  ];
+  Object.assign(CHAT, {epoch:'demo', rev:8, working:true, live: de ? 'Die Anzeigentexte sind gespeichert und passen alle in die Grenzen. Die Ankündigung wartet' : 'The ad copy is stored and every line fits its limit. The announcement waits',
+    started: now - 14, finished: 0, loaded: true});
+  renderChat();
+}
+
+/* =====================================================================
+   Settings -> AI: subscription, brain choice, Claude Desktop
+   ===================================================================== */
+function renderAiCard(){
+  const b = chatBrains();
+  if (!b || !$('aiCode')) return;
+  const code = b.code || {};
+  let dot = '', text, action = '';
+  if (code.checking){ dot = 'busy'; text = t('chat.settings.code_checking'); }
+  else if (code.logged_in){ dot = 'ok'; text = code.subscription ? t('chat.settings.code_ok', {plan: cap(code.subscription)}) : t('chat.settings.code_ok_plain'); }
+  else if (code.installed){ dot = 'warn'; text = t('chat.settings.code_no_login');
+    action = `<button class="btn sm" id="aiLogin">${ic('arrow', 'sm')}<span>${esc(t('chat.settings.login'))}</span></button>`; }
+  else { text = t('chat.settings.code_missing');
+    action = `<a class="btn ghost sm" href="https://claude.com/product/claude-code" target="_blank" rel="noopener noreferrer">${esc(t('chat.settings.install'))} ↗</a>`; }
+  $('aiCode').innerHTML = `<div class="ai-code-head"><b>${esc(t('chat.settings.code_title'))}</b>
+      <span class="badge plain lila">${esc(t('chat.settings.recommended'))}</span></div>
+    <div class="row" style="margin-top:10px"><span class="ai-dot ${dot}"></span><span class="small">${esc(text)}</span>
+      <span class="spacer"></span>${action}
+      <button class="btn ghost sm" id="aiRecheck">${ic('refresh', 'sm')}<span>${esc(t('chat.settings.recheck'))}</span></button></div>
+    <p class="hint small" style="margin:10px 0 0">${esc(t('chat.settings.code_note'))}</p>`;
+  if ($('aiLogin')) $('aiLogin').onclick = async () => {
+    const res = await api('/api/chat/login', {});
+    $('aiCodeMsg').innerHTML = note(res.ok ? 'ok' : 'warn', esc(t(res.ok ? 'chat.settings.login_opened' : 'chat.settings.login_manual')));
+  };
+  $('aiRecheck').onclick = async () => {
+    $('aiRecheck').disabled = true;
+    const res = await api('/api/chat/brains', {});
+    if (!res.error){ CHAT.brains = res; CHAT.drawn = ''; renderChat(); }
+    renderAiCard();
+  };
+
+  $('aiChoice').innerHTML = CHAT_BRAINS.map(id => {
+    const dotHtml = ['auto', 'off'].includes(id) ? ''
+      : `<i style="background:${chatReady(id, b) ? 'var(--green)' : 'var(--grey)'}"></i>`;
+    return `<button class="chip ${b.choice === id ? 'on' : ''}" data-brain="${id}" role="radio"
+      aria-checked="${b.choice === id}">${dotHtml}${esc(chatBrainName(id))}</button>`;
+  }).join('');
+  $('aiChoice').querySelectorAll('[data-brain]').forEach(el => el.onclick = () => setChatBrain(el.dataset.brain));
+  $('aiActive').innerHTML = b.active
+    ? `<span class="ai-dot ok"></span><span>${esc(chatBrainName(b.active))} · ${esc(t('chat.settings.ready'))}</span>`
+    : `<span class="ai-dot warn"></span><span>${esc(tr({key: b.reason || 'chat.msg.no_brain', params: {}}))}</span>`;
+
+  if (b.mcp){
+    $('aiMcp').textContent = JSON.stringify({'mutexx-advertiser': b.mcp}, null, 2);
+    $('aiMcpCopy').innerHTML = ic('copy', 'sm') + `<span>${esc(t('action.copy'))}</span>`;
+    $('aiMcpCopy').onclick = () => copyText($('aiMcp').textContent, $('aiMcpCopy'));
+  }
+}
+
+/* =====================================================================
    Start
    ===================================================================== */
 TAB = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
-refresh().then(pollJob);
+CHAT.demo = new URLSearchParams(location.search).get('chat') === 'demo';
+try { CHAT.closed = localStorage.getItem('advertiser.chat.closed') === '1'; } catch (e) {}
+applyChatLayout();
+refresh().then(() => { pollJob(); if (CHAT.demo) chatDemo(); else pollChat(); });
 // The account syncs on its own every few minutes. Pick up what it brought in -
 // but never while the user is typing in a form that a re-render would reset.
 setInterval(async () => {
