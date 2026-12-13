@@ -159,6 +159,12 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
   !define MUI_HEADERIMAGE
 !endif
 
+; Mutexx: Kopfbild an den rechten Rand, wie electron-builder es macht - das
+; Zeichen sitzt rechts im Bild (siehe MutexxProducts/_Marke).
+!ifdef MUI_HEADERIMAGE
+  !define MUI_HEADERIMAGE_RIGHT
+!endif
+
 ; Installer header image
 !if "${HEADERIMAGE}" != ""
   !define MUI_HEADERIMAGE_BITMAP "${HEADERIMAGE}"

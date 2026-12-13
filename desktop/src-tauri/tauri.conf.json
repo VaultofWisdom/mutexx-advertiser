@@ -60,6 +60,8 @@
         "installMode": "perMachine",
         "startMenuFolder": "Mutexx Production",
         "template": "windows/installer.nsi",
+        "headerImage": "windows/nsis-kopf-150x57.bmp",
+        "sidebarImage": "windows/nsis-seite-164x314.bmp",
         "installerHooks": "windows/installer-hooks.nsh",
         "languages": [
           "English",

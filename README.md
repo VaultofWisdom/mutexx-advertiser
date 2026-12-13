@@ -1,4 +1,4 @@
-# Mutexx Advertiser
+<h1 align="center"><img src=".github/readme-banner.svg" alt="Mutexx Advertiser" width="100%"></h1>
 
 You describe your product. The tool reads the product page, works out what the product is
 and who it is for, picks the marketing channels that actually suit it — with a budget or
