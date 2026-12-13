@@ -88,11 +88,15 @@ def flat_schema(schema: dict) -> dict:
     provider reads the same way."""
     definitions = schema.get("$defs", {})
 
-    def walk(node: Any) -> Any:
+    def walk(node: Any, names: bool = False) -> Any:
+        # names: the keys of this dict are property names ("title" of a post), not
+        # schema words - they all stay.
         if isinstance(node, dict):
-            if "$ref" in node:
+            if not names and "$ref" in node:
                 return walk(copy.deepcopy(definitions[node["$ref"].split("/")[-1]]))
-            return {key: walk(value) for key, value in node.items() if key not in ("$defs", "title")}
+            return {key: walk(value, not names and key in ("properties", "patternProperties"))
+                    for key, value in node.items()
+                    if names or key not in ("$defs", "title")}
         if isinstance(node, list):
             return [walk(value) for value in node]
         return node
