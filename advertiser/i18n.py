@@ -1307,11 +1307,15 @@ DE: dict[str, str] = {
 # stay readable. They belong to the same dictionary.
 from .i18n_content import DE_CONTENT, EN_CONTENT  # noqa: E402
 from .i18n_ui import DE_UI, EN_UI  # noqa: E402
+from .i18n_chat import DE_CHAT, EN_CHAT  # noqa: E402
 
 EN.update(EN_CONTENT)
 DE.update(DE_CONTENT)
 # The interface shell last: a few of its entries deliberately reword older ones.
 EN.update(EN_UI)
 DE.update(DE_UI)
+# The chat column and Settings -> AI.
+EN.update(EN_CHAT)
+DE.update(DE_CHAT)
 
 CATALOG: dict[str, dict[str, str]] = {"en": EN, "de": DE}

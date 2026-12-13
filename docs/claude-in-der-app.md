@@ -1,0 +1,162 @@
+# Claude in der App
+
+Seit 0.9 hat der Advertiser rechts neben jeder Ansicht einen Chat. Die KI darin bedient
+die App so, wie der Nutzer es könnte: Produktprofil pflegen, Produktseite lesen und
+einordnen, Kanäle vorschlagen, Budget verteilen, Texte innerhalb der Zeichengrenzen
+schreiben, Communities prüfen, Kampagne vorbereiten und exportieren. Gebaut nach dem
+gemeinsamen Bauplan in `_KI/README.md`; Vorbilder waren Mutexx Playlister (Rust) und
+Mutexx Familiar (Python).
+
+## Vier Gehirne, eine Anweisung, eine Werkzeugliste
+
+| Gehirn | Weg | Datei |
+|---|---|---|
+| Claude (Abo) | Claude Code als Kindprozess (`claude -p`, stream-json in beide Richtungen) | `advertiser/chat/brain_code.py` |
+| Claude-API | Messages API mit Werkzeugen, gestreamt | `advertiser/chat/brain_api.py` |
+| ChatGPT | Chat Completions mit Funktionsaufrufen | `advertiser/chat/brain_rest.py` |
+| Gemini | generateContent mit Funktionsaufrufen | `advertiser/chat/brain_rest.py` |
+
+Alle vier bekommen dieselbe Anweisung (`advertiser/chat/anweisung.md`) und dieselben
+Werkzeuge (`advertiser/chat/tools.py`). Ein neues Werkzeug landet überall zugleich; kein
+Gehirn bekommt einen eigenen Prompt oder eine größere Liste.
+
+Die Schlüssel sind die, die der Advertiser schon fürs Texteschreiben hatte
+(Einstellungen → KI, `anthropic`/`openai`/`gemini` in `config.json`). Nichts davon ist
+doppelt gebaut: Die API-Gehirne lesen dieselben Felder, und die Schreibwerkzeuge gehen
+durch dieselben Funktionen wie der claude.ai-Weg.
+
+### Wer antwortet
+
+`config.json` → `chat.brain`: `auto` (Standard), `claude-code`, `anthropic`, `openai`,
+`gemini` oder `off`. Automatisch heißt: zuerst die Claude-Code-Anmeldung, sonst der erste
+Schlüssel in der Reihenfolge Claude, ChatGPT, Gemini. **Eine feste Wahl fällt nie still auf
+ein anderes Gehirn zurück** (`chat.choose_brain`, Test in `tests/test_chat.py`): Wer
+ChatGPT gewählt hat und Claude bekommt, hat seine Produktdaten an jemanden geschickt, den
+er nicht gewählt hat. Die Wahl trifft nur der Nutzer – es gibt kein Werkzeug dafür.
+
+### Claude Code
+
+- Echtes `claude.exe` (PATH, `%APPDATA%\npm\node_modules\@anthropic-ai\claude-code\bin`,
+  `~\.local\bin`, oder `CLAUDE_EXE`), nie `claude.cmd`: cmd schneidet Argumente am
+  Zeilenumbruch ab, und `taskkill /T` träfe nur den Wrapper.
+- Die App liest kein Token und meldet niemanden an. Ob Claude Code angemeldet ist, sagt
+  `claude auth status` (nur `loggedIn` und die Abo-Art werden behalten). „Anmelden“ öffnet
+  Claude Codes eigene Anmeldung in einem Konsolenfenster.
+- Abgeschottet: `--system-prompt-file anweisung.md`, `--tools ""` (keine eingebauten
+  Werkzeuge), `--mcp-config` + `--strict-mcp-config` + `--allowedTools mcp__mutexx-advertiser`,
+  `--disable-slash-commands`, `--setting-sources project` in einem leeren Arbeitsordner
+  (`data/chat`), `CLAUDE_CODE_DISABLE_CLAUDE_MDS/AUTO_MEMORY/GIT_INSTRUCTIONS/ATTACHMENTS=1`,
+  keine geerbten `CLAUDE*`/`ANTHROPIC*`-Variablen außer `CLAUDE_CONFIG_DIR` (ein
+  API-Schlüssel in der Umgebung würde das Abo still in eine Rechnung verwandeln).
+- Gedächtnis über `--resume <session>`; die Sitzungs-ID steht in `data/chat/chat.json`.
+  „No conversation found“ → einmal neu ohne Sitzung, mit Erinnerung.
+- Zwischenfragen gehen sofort in stdin; `--replay-user-messages` meldet, wann Claude Code
+  sie aufgenommen hat. stdin wird erst geschlossen, wenn nichts Geschriebenes mehr offen ist.
+- Fürs eigene Abo, für die eigenen Kampagnen – so steht es auch in Einstellungen → KI.
+
+### Claude-API
+
+`claude-opus-5-5` (oder das Modell aus den Einstellungen), adaptives Denken,
+`effort: medium`, serverseitiger Fallback (`fallbacks: "default"`) für die Modelle in
+`core._FALLBACK_MODELS`, automatisches Prompt-Caching. Der Inhalt jeder Antwort geht
+unverändert in den Verlauf zurück (Denkblöcke mit Signatur, aus dem Stream Block für Block
+zusammengesetzt); nach einem Fallback bleibt vor dem letzten `fallback`-Block nur Text.
+Alle Werkzeugergebnisse einer Runde gehen in einer Nachricht zurück, Zwischenfragen
+dahinter.
+
+### ChatGPT und Gemini
+
+Dieselbe Anweisung, dieselben Werkzeuge mit flachen Schemata (`tools.flat_schema`).
+Modell: das aus den Einstellungen; leeres Feld = das stärkste Modell aus der Modellliste
+des Schlüssels (`brain_rest.pick_model`). „Prüfen“ in den Einstellungen liest ebenfalls
+nur die Modellliste – das kostet nichts. Die beiden zeigen ihren Text rundenweise statt
+Wort für Wort.
+
+## Das Gespräch lebt im Backend
+
+`advertiser/chat/__init__.py` (`Conversation`) hält Einträge (du, KI, Schritt, Hinweis,
+Vorschlag), Live-Text, Zwischenfragen und Gedächtnis; gespeichert in `data/chat/chat.json`
+(höchstens 400 Einträge, Datei über Umbenennen geschrieben). Die Seite fragt
+`GET /api/chat/state?since=<rev>&epoch=<id>` ab und zeichnet nur, was sich geändert hat.
+
+Jede Nachricht an ein Gehirn beginnt mit der Kontextzeile im gemeinsamen Format:
+
+```
+[Antworte in der Sprache, in der der Nutzer schreibt (App-Sprache: Deutsch). Ansicht: Kampagne › r/selfhosted (id reddit:selfhosted)]
+```
+
+Ein Gehirn, das ein Gespräch nicht im Gedächtnis hat (Wechsel, Neustart, verlorene
+Sitzung), bekommt die letzten zwölf Wechsel als Erinnerung vorangestellt.
+
+Routen: `POST /api/chat/send | stop | new | choice | action | brains | login | test`, dazu
+`POST /api/chat/tool` für die MCP-Brücke (nur mit dem Token aus `data/chat/endpoint.json`,
+das bei jedem Start neu entsteht).
+
+## Werkzeuge
+
+41 Stück, siehe `tools.TOOLS`. Sie decken ab, was die Oberfläche kann: Überblick und
+Handbuch, `show_in_app`, Produkte, Analyse und Webseiten, Strategie und Budget, Assets,
+Startlisten, Scan und Communities, Kampagne mit Export, Verlauf, eigene Kanäle,
+Einstellungen, Konto.
+
+**Schreiben:** Die Werkzeuge rufen nie selbst eine KI auf. `get_writing_task` gibt genau
+die Anfrage heraus, die die App sonst an ein Modell schicken würde (über
+`core.claude_ai_capture`, wie der claude.ai-Weg); das Gehirn schreibt die Antwort, und
+`submit_writing` schickt sie durch dieselbe Funktion mit derselben Längenprüfung
+(`core.claude_ai_answer`, `assets._pick`). Kein zweiter Prompt, keine doppelte Rechnung,
+und auch der Abo-Weg kann schreiben. Als Urheber steht `chat_app_code`,
+`chat_app_anthropic` usw. am Text.
+
+**Fremder Text:** Webseiten, Community-Regeln, Seitentitel kommen als
+`third_party_text` mit Hinweis zurück; die Anweisung sagt dasselbe. `read_web_page` liest
+nur öffentliche Adressen (nichts auf diesem Computer oder im lokalen Netz).
+
+## Was es nicht gibt – propose_action
+
+Kein Werkzeug veröffentlicht, löscht, gibt Geld aus, meldet an oder fasst Schlüssel,
+Passwörter, Token oder Webhook-Adressen an. Bezahlte Anzeigen bucht der Nutzer selbst auf
+den Plattformen; die App plant sie nur.
+
+Was nicht zurückzunehmen ist, geht über `propose_action` (`advertiser/chat/actions.py`):
+auf eigenen Kanälen veröffentlichen, als gepostet markieren, aus der Kampagne nehmen,
+Kampagne neu aufbauen, Produkt löschen, Sicherheitssperre lockern, synchronisierte
+Kontodaten löschen. Die Karte im Chat zeigt, was passieren würde – die Namen der Ziele
+liest die App selbst aus ihren Daten, der zu veröffentlichende Text steht vollständig da.
+Erst der Klick führt es im App-Prozess aus, mit denselben Funktionen wie die Knöpfe
+(`server.publish_owned`, `server.mark_posted`, `server.prepare_queue` …). Das Gehirn
+erfährt das Ergebnis mit der nächsten Nachricht.
+
+Werkzeuge, die vorhandene Arbeit ersetzen würden (`prepare_campaign`, `run_everything`
+bei nicht leerer Kampagne), verweigern und verweisen auf `replace_campaign`.
+`update_settings` macht die Sicherheitssperre nur strenger und lässt keine
+Browser-Kennung als User-Agent zu.
+
+`tests/test_chat.py` hält fest: kein Werkzeug, das sendet, löscht oder Zugangsdaten
+herausgibt.
+
+## MCP-Server
+
+`python start.py --mcp` (in der Desktop-App: `resources\python\python.exe
+resources\app\start.py --mcp`) spricht MCP über stdin/stdout. Er hat keinen eigenen
+Zustand: Jeder Aufruf geht an die laufende App. Ohne laufende App laufen nur die
+Werkzeuge, die bloß Dateien lesen und schreiben; Jobs, Chat und Vorschläge sagen dann
+„App öffnen“. Claude Code bekommt ihn automatisch; für Claude Desktop lässt er sich unter
+`mcpServers` eintragen:
+
+```json
+"mutexx-advertiser": {
+  "command": "C:\\Program Files\\Mutexx Production\\Mutexx Advertiser\\resources\\python\\python.exe",
+  "args": ["C:\\Program Files\\Mutexx Production\\Mutexx Advertiser\\resources\\app\\start.py", "--mcp"]
+}
+```
+
+## Stand
+
+- Backend fertig: Gesprächskern, vier Gehirne, 41 Werkzeuge, propose_action, MCP-Server,
+  Routen, EN/DE-Texte (`advertiser/i18n_chat.py`).
+- Noch offen in diesem Zwischenstand: Chatspalte und Einstellungen → KI in
+  `advertiser/ui.html`, `tests/test_chat.py`, Version 0.9.0, CHANGELOG, README,
+  Rauchtest mit Claude Code.
+- Abweichung vom Bauplan: Die API-Schlüssel liegen weiter im Klartext in `config.json`
+  (wie seit 0.7); der Bauplan sieht verschlüsselte Ablage vor (DPAPI, wie das
+  Kontotoken in `account.py`). Eigene Aufgabe.

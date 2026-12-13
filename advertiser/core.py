@@ -116,6 +116,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "gemini": {"api_key": "", "model": "gemini-3.8-flash"},
     # Which of the three writes. Empty means: the first one with a key.
     "ai": {"provider": ""},
+    # The chat column: which brain answers. "auto" = the Claude Code login if there
+    # is one, else the first key (Claude, ChatGPT, Gemini); "off" = no chat.
+    "chat": {"brain": "auto"},
     "safety": {
         # Hard brake: never propose more than N manual Reddit posts per day.
         "max_reddit_posts_per_day": 1,

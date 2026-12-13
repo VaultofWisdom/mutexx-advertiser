@@ -17,12 +17,15 @@ import sys
 import threading
 import time
 import traceback
+import urllib.parse
 import webbrowser
+import hmac
 from typing import Any
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import (__version__, account, analysis, assets, backup, core, discovery, drafts, i18n,
-               legal, lemmy_api, manual, products, publish, reddit_api, rules, seeds, strategy)
+from . import (__version__, account, analysis, assets, backup, chat, core, discovery, drafts,
+               i18n, legal, lemmy_api, manual, products, publish, reddit_api, rules, seeds,
+               strategy)
 
 UI_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
 
@@ -169,6 +172,17 @@ def _run_analysis(slug: str, use_api: bool | None) -> None:
         _finish_job(i18n.message("analysis.aborted"), f"{type(error).__name__}: {error}")
 
 
+def target_url(entry: dict, draft: dict) -> str:
+    """Where a campaign item is posted. Reddit can take title and body in the URL.
+    Lemmy's create-post route needs the community's numeric id, which we do not
+    carry - so it gets its own page, and the assistant fills the form there."""
+    if entry.get("platform") in publish.MANUAL_PLATFORMS:
+        if entry.get("platform") == "reddit":
+            return publish.reddit_submit_url(entry["handle"], draft)
+        return entry.get("submit_url") or entry.get("url", "")
+    return entry.get("url", "")
+
+
 def prepare_queue(config: dict, product: dict, slug: str, *,
                   verdicts: list[str] | None = None, limit: Any = None,
                   use_api: bool = False) -> list[dict]:
@@ -208,16 +222,10 @@ def prepare_queue(config: dict, product: dict, slug: str, *,
         if entry.get("platform") in publish.MANUAL_PLATFORMS:
             day = counters["manual"] // per_day_manual
             counters["manual"] += 1
-            # Reddit can take title and body in the URL. Lemmy's create-post
-            # route needs the community's numeric id, which we do not carry -
-            # so it gets its own page, and the assistant fills the form there.
-            draft["target_url"] = (publish.reddit_submit_url(entry["handle"], draft)
-                                   if entry.get("platform") == "reddit"
-                                   else entry.get("submit_url") or entry.get("url", ""))
         else:
             day = counters["other"] // 3
             counters["other"] += 1
-            draft["target_url"] = entry.get("url", "")
+        draft["target_url"] = target_url(entry, draft)
 
         draft["status"] = "offen"
         draft["score"] = entry.get("score", 0)
@@ -429,13 +437,17 @@ CLAUDE_AI_TASKS = ("draft", "asset", "analysis", "strategy", "seeds")
 # The chats a request can be taken to. Which one is only recorded as the author of
 # the copy - the request itself is the same for all of them.
 CHAT_SERVICES = ("claudeai", "claudeapp", "chatgpt", "gemini")
+# The chat column's brains, recorded the same way when they write through the chat's
+# writing tools (chat/tools.py) - and Claude Desktop, through the MCP server.
+APP_SERVICES = ("app_code", "app_anthropic", "app_openai", "app_gemini", "app_desktop")
 
 
 def _claude_ai_task(task: str, body: dict, config: dict, product: dict, slug: str) -> Any:
     """Runs one of the five things the app writes with Claude, through exactly the
     function the API route uses. Whether that function's request is captured or
     answered is decided by the context it runs in (see core.claude_ai_capture)."""
-    service = body.get("service") if body.get("service") in CHAT_SERVICES else "claudeai"
+    service = body.get("service") if body.get("service") in CHAT_SERVICES + APP_SERVICES \
+        else "claudeai"
     if service == "claudeapp":
         service = "claudeai"
     config = core.claude_ai_config(config, service)
@@ -500,6 +512,109 @@ def _run_seed_suggestion(slug: str) -> None:
     except Exception as error:  # noqa: BLE001
         traceback.print_exc()
         _finish_job(i18n.message("seeds.suggest_aborted"), f"{type(error).__name__}: {error}")
+
+
+# ---------------------------------------------------------------------------
+# Publishing and the posting log - shared by the routes and the chat's confirmed
+# actions, so a click in the chat does exactly what the button does
+# ---------------------------------------------------------------------------
+
+def publish_owned(config: dict, product: dict, slug: str, draft: dict) -> list[dict]:
+    """Posts to the channels the user owns (Discord webhooks, Mastodon) and logs it."""
+    results = publish.run_auto_channels(config, draft, product)
+    for result in results:
+        publish.log_post(
+            slug,
+            {"id": f"auto:{result['kind']}", "name": result["channel"],
+             "platform": result["kind"]},
+            draft, result["channel"],
+            i18n.message("history.result.sent") if result["ok"]
+            else i18n.message("history.result.failed", status=result["status"]),
+        )
+    return results
+
+
+def mark_posted(slug: str, entry: dict, draft: dict, channel: str = "") -> None:
+    """Records a post the user made by hand and takes it off the campaign."""
+    publish.log_post(slug, entry, draft or {}, channel or entry["name"],
+                     i18n.message("history.result.posted"))
+    queue = [item for item in core.load_product(slug, "queue", [])
+             if item.get("community_id") != entry["id"]]
+    core.save_product(slug, "queue", queue)
+
+
+class CommunityError(ValueError):
+    def __init__(self, key: str) -> None:
+        super().__init__(key)
+        self.key = key
+
+
+def add_community(product: dict, slug: str, raw: dict) -> dict:
+    """Adds a community by hand - from the Communities tab or from the chat."""
+    entries = core.load_product(slug, "communities", [])
+    new = dict(raw or {})
+    platform = new.get("platform") or "forum"
+    handle = (new.get("handle") or "").strip().lstrip("/").removeprefix("r/")
+
+    # A subreddit only needs its name - we build the URL and display name.
+    if platform == "reddit":
+        if not handle:
+            raise CommunityError("error.subreddit_missing")
+        new["handle"] = handle
+        new["name"] = f"r/{handle}"
+        new["url"] = f"https://www.reddit.com/r/{handle}/"
+        new["id"] = f"reddit:{handle}"
+    elif platform == "lemmy":
+        # 'community@instance', the way Lemmy itself writes it. Without the
+        # instance there is nothing to point at - the same name exists on
+        # dozens of them.
+        handle = (new.get("handle") or "").lstrip("!")
+        if "@" not in handle:
+            raise CommunityError("error.lemmy_handle")
+        name, _, home = handle.partition("@")
+        home = lemmy_api.normalise_instance(home)
+        if not name or not home:
+            raise CommunityError("error.lemmy_handle")
+        new["handle"] = f"{name}@{home}"
+        new["name"] = f"!{name}@{home}"
+        new["url"] = f"https://{home}/c/{name}"
+        new["id"] = f"lemmy:{name}@{home}"
+    elif not new.get("url"):
+        raise CommunityError("error.url_missing")
+    else:
+        new.setdefault("handle", new["url"])
+        new.setdefault("name", new["url"])
+        new.setdefault("id", f"{platform}:{new['url']}")
+
+    # Rule text pasted in by hand goes through the same analysis as text fetched
+    # through the API - same traffic light, same quotes.
+    rules_text = (new.pop("rules_text", "") or "").strip()
+    if rules_text:
+        # The source is a catalogue key - the interface shows it in the
+        # reader's language, like everything else it renders.
+        new["analysis"] = rules.analyse({"communities.pasted_rules": rules_text})
+        new["rules"] = [{"name": "communities.pasted_rules", "text": rules_text[:4000]}]
+    else:
+        new.setdefault("analysis", {"verdict": rules.UNKNOWN, "labels": [],
+                                    "evidence": [], "explicitly_allowed": False})
+        new.setdefault("rules", [])
+
+    new["subscribers"] = int(new.get("subscribers") or 0)
+    new.setdefault("title", "")
+    new.setdefault("description", "")
+    new.setdefault("posts_per_day", 0.0)
+    keywords, weights, _terms = _scan_terms(product)
+    new["fit_raw"] = discovery.fit_score(
+        {"display_name": new["handle"], "title": new.get("title", ""),
+         "public_description": new.get("description", ""), "description": rules_text},
+        keywords, weights)
+    new["manual"] = True
+
+    entries = [entry for entry in entries if entry.get("id") != new["id"]]
+    entries.append(new)
+    discovery.score_all(entries)
+    core.save_product(slug, "communities", entries)
+    return new
 
 
 # ---------------------------------------------------------------------------
@@ -699,6 +814,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/job/status":
                 with _job_lock:
                     self._send(200, dict(JOB))
+            elif path == "/api/chat/state":
+                self._send(200, self._chat_state())
             elif path == "/api/backup/export":
                 body = json.dumps(backup.export(core.load_config()), ensure_ascii=False,
                                   indent=1).encode("utf-8")
@@ -752,7 +869,19 @@ class Handler(BaseHTTPRequestHandler):
             "ai_providers": {key: value["name"] for key, value in core.AI_PROVIDERS.items()},
             "account": account.summary(),
             "desktop": bool(os.environ.get("MUTEXX_ADVERTISER_DESKTOP")),
+            "chat": chat.brains_overview(config),
         }
+
+    def _chat_state(self) -> dict:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        try:
+            since = int((query.get("since") or ["0"])[0])
+        except ValueError:
+            since = 0
+        epoch = (query.get("epoch") or [""])[0]
+        state = chat.conversation().state(since, epoch)
+        state["brains"] = chat.brains_overview(core.load_config())
+        return state
 
     # -- POST --------------------------------------------------------------
     def do_POST(self) -> None:  # noqa: N802
@@ -968,17 +1097,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post_publish_auto(self, body: dict) -> None:
         config, product, slug = self._active()
-        draft = body.get("draft") or {}
-        results = publish.run_auto_channels(config, draft, product)
-        for result in results:
-            publish.log_post(
-                slug,
-                {"id": f"auto:{result['kind']}", "name": result["channel"],
-                 "platform": result["kind"]},
-                draft, result["channel"],
-                i18n.message("history.result.sent") if result["ok"]
-                else i18n.message("history.result.failed", status=result["status"]),
-            )
+        results = publish_owned(config, product, slug, body.get("draft") or {})
         self._send(200, {"results": results})
 
     def _post_log(self, body: dict) -> None:
@@ -988,12 +1107,7 @@ class Handler(BaseHTTPRequestHandler):
             "name": body.get("community", "unknown"),
             "platform": body.get("platform", "reddit"),
         }
-        publish.log_post(slug, entry, body.get("draft") or {},
-                         body.get("channel") or entry["name"],
-                         i18n.message("history.result.posted"))
-        queue = [item for item in core.load_product(slug, "queue", [])
-                 if item.get("community_id") != entry["id"]]
-        core.save_product(slug, "queue", queue)
+        mark_posted(slug, entry, body.get("draft") or {}, body.get("channel") or "")
         self._send(200, {"ok": True})
 
     # -- AI provider test ----------------------------------------------------
@@ -1020,6 +1134,109 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"ok": bool(answer.get("ok")),
                          "detail": i18n.message("settings.ai_ok", provider=core.AI_PROVIDERS[used]["name"],
                                                 model=model)})
+
+    # -- The chat column ------------------------------------------------------
+    def _chat_error(self, error: "chat.BrainError") -> None:
+        self._send(400, {"error_message": i18n.message(error.key, **error.params)})
+
+    def _post_chat_send(self, body: dict) -> None:
+        context = body.get("context") if isinstance(body.get("context"), dict) else {}
+        try:
+            result = chat.conversation().send(str(body.get("text") or ""), context)
+        except chat.BrainError as error:
+            self._chat_error(error)
+            return
+        self._send(200, result)
+
+    def _post_chat_stop(self, _body: dict) -> None:
+        chat.conversation().stop()
+        self._send(200, {"ok": True})
+
+    def _post_chat_new(self, _body: dict) -> None:
+        chat.conversation().new()
+        self._send(200, {"ok": True})
+
+    def _post_chat_choice(self, body: dict) -> None:
+        """Which brain answers - set by the user only. There is no tool for it: a
+        brain cannot hand the conversation to another provider."""
+        choice = body.get("brain")
+        if choice not in chat.CHOICES:
+            self._send(400, {"error_key": "error.unknown_path"})
+            return
+        config = core.load_config()
+        config.setdefault("chat", {})["brain"] = choice
+        core.save_config(config)
+        self._send(200, {"ok": True, "brains": chat.brains_overview(config)})
+
+    def _post_chat_brains(self, _body: dict) -> None:
+        self._send(200, chat.brains_overview(core.load_config(), fresh=True))
+
+    def _post_chat_login(self, _body: dict) -> None:
+        from .chat import brain_code
+        self._send(200, {"ok": brain_code.open_login()})
+
+    def _post_chat_action(self, body: dict) -> None:
+        from .chat import actions
+        try:
+            entry = actions.decide(str(body.get("id") or ""), bool(body.get("confirm")))
+        except actions.ActionError as error:
+            self._send(404, {"error_message": str(error)})
+            return
+        self._send(200, {"ok": True, "state": entry.get("state")})
+
+    def _post_chat_test(self, body: dict) -> None:
+        """Checks a key against the provider's model list - free, unlike a request -
+        and names the strongest model it may use."""
+        from .chat import brain_rest, net
+        provider = body.get("provider")
+        if provider not in chat.KEY_ORDER:
+            self._send(400, {"error_key": "error.unknown_path"})
+            return
+        config = core.load_config()
+        key = core._key(config, provider)
+        if not key:
+            self._send(200, {"ok": False, "detail": i18n.message("error.no_api_key")})
+            return
+        agent = config.get("user_agent", "MutexxAdvertiser")
+        try:
+            if provider == "anthropic":
+                listed = net.request_json(provider, "https://api.anthropic.com/v1/models?limit=100",
+                                          {"x-api-key": key, "anthropic-version": "2023-06-01"},
+                                          timeout=30, user_agent=agent)
+                models = [str(item.get("id", "")) for item in listed.get("data") or []]
+                best = core.DEFAULT_MODEL if core.DEFAULT_MODEL in models else (models or [""])[0]
+            else:
+                models = brain_rest.usable_models(provider, key, agent)
+                best = models[0] if models else ""
+        except chat.BrainError as error:
+            self._send(200, {"ok": False, "detail": i18n.message(error.key, **error.params)})
+            return
+        self._send(200, {"ok": True, "best": best, "models": models[:12],
+                         "detail": i18n.message("chat.settings.key_ok",
+                                                provider=net.PROVIDER_NAMES[provider],
+                                                model=best or "-")})
+
+    def _post_chat_tool(self, body: dict) -> None:
+        """The MCP bridge: Claude Code's tool calls, run here in the app process. Only
+        with the token from this run's endpoint file - not for pages, not for
+        anything that merely knows the port."""
+        from .chat import tools
+        token = self.headers.get("X-Advertiser-Token") or ""
+        if not hmac.compare_digest(token.encode("utf-8"), chat.tool_token().encode("utf-8")):
+            self._refuse()
+            return
+        conversation = chat.conversation()
+        service = "app_code" if conversation.working and conversation.brain == "claude-code" \
+            else "app_desktop"
+        arguments = body.get("arguments") if isinstance(body.get("arguments"), dict) else {}
+        try:
+            output, error = tools.call(str(body.get("name") or ""), arguments, service=service), False
+        except tools.ToolError as problem:
+            output, error = str(problem), True
+        except Exception as problem:  # noqa: BLE001 - goes back to the model as a result
+            traceback.print_exc()
+            output, error = f"{type(problem).__name__}: {problem}", True
+        self._send(200, {"output": output, "error": error})
 
     # -- The claude.ai route -------------------------------------------------
     def _claude_ai_context(self, body: dict) -> tuple[str, dict, dict, str] | None:
@@ -1173,77 +1390,15 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, {"ok": True, "config": public_config(config)})
 
     def _post_community_add(self, body: dict) -> None:
-        config, product, slug = self._active()
+        _config, product, slug = self._active()
         if not slug:
             self._send(400, {"error_key": "error.no_product"})
             return
-        entries = core.load_product(slug, "communities", [])
-        new = dict(body.get("community") or {})
-        platform = new.get("platform") or "forum"
-        handle = (new.get("handle") or "").strip().lstrip("/").removeprefix("r/")
-
-        # A subreddit only needs its name - we build the URL and display name.
-        if platform == "reddit":
-            if not handle:
-                self._send(400, {"error_key": "error.subreddit_missing"})
-                return
-            new["handle"] = handle
-            new["name"] = f"r/{handle}"
-            new["url"] = f"https://www.reddit.com/r/{handle}/"
-            new["id"] = f"reddit:{handle}"
-        elif platform == "lemmy":
-            # 'community@instance', the way Lemmy itself writes it. Without the
-            # instance there is nothing to point at - the same name exists on
-            # dozens of them.
-            handle = (new.get("handle") or "").lstrip("!")
-            if "@" not in handle:
-                self._send(400, {"error_key": "error.lemmy_handle"})
-                return
-            name, _, home = handle.partition("@")
-            home = lemmy_api.normalise_instance(home)
-            if not name or not home:
-                self._send(400, {"error_key": "error.lemmy_handle"})
-                return
-            new["handle"] = f"{name}@{home}"
-            new["name"] = f"!{name}@{home}"
-            new["url"] = f"https://{home}/c/{name}"
-            new["id"] = f"lemmy:{name}@{home}"
-        elif not new.get("url"):
-            self._send(400, {"error_key": "error.url_missing"})
+        try:
+            new = add_community(product, slug, body.get("community") or {})
+        except CommunityError as error:
+            self._send(400, {"error_key": error.key})
             return
-        else:
-            new.setdefault("handle", new["url"])
-            new.setdefault("name", new["url"])
-            new.setdefault("id", f"{platform}:{new['url']}")
-
-        # Rule text pasted in by hand goes through the same analysis as text fetched
-        # through the API - same traffic light, same quotes.
-        rules_text = (new.pop("rules_text", "") or "").strip()
-        if rules_text:
-            # The source is a catalogue key - the interface shows it in the
-            # reader's language, like everything else it renders.
-            new["analysis"] = rules.analyse({"communities.pasted_rules": rules_text})
-            new["rules"] = [{"name": "communities.pasted_rules", "text": rules_text[:4000]}]
-        else:
-            new.setdefault("analysis", {"verdict": rules.UNKNOWN, "labels": [],
-                                        "evidence": [], "explicitly_allowed": False})
-            new.setdefault("rules", [])
-
-        new["subscribers"] = int(new.get("subscribers") or 0)
-        new.setdefault("title", "")
-        new.setdefault("description", "")
-        new.setdefault("posts_per_day", 0.0)
-        keywords, weights, _terms = _scan_terms(product)
-        new["fit_raw"] = discovery.fit_score(
-            {"display_name": new["handle"], "title": new.get("title", ""),
-             "public_description": new.get("description", ""), "description": rules_text},
-            keywords, weights)
-        new["manual"] = True
-
-        entries = [entry for entry in entries if entry.get("id") != new["id"]]
-        entries.append(new)
-        discovery.score_all(entries)
-        core.save_product(slug, "communities", entries)
         self._send(200, {"ok": True, "community": new})
 
 
@@ -1270,6 +1425,8 @@ def main() -> None:
     port = int(wanted) if wanted.isdigit() else _free_port()
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
+    # Where the MCP server (Claude Code's tools) finds this app.
+    chat.write_endpoint(port)
 
     print("=" * 64)
     print(f"  Mutexx Advertiser {__version__}  -  a Mutexx Production tool")
