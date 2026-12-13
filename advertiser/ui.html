@@ -479,7 +479,9 @@ body.chat-closed .chat{display:none}
 .chat-who select{margin-top:4px;width:100%;padding:3px 28px 3px 8px;font-size:12px;border-radius:8px;
   background-position:right 8px center}
 .chat-log{flex:1;overflow:auto;padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;
-  scrollbar-width:thin;scrollbar-color:#2c2c38 transparent}
+  scrollbar-width:thin;scrollbar-color:#2c2c38 transparent;overflow-wrap:anywhere}
+/* Long URLs and paths without a space must break, not widen the column. */
+.chat-log>*{min-width:0;max-width:100%}
 .cm{font-size:13.5px;line-height:1.58;overflow-wrap:anywhere;min-width:0}
 .cm.you{align-self:flex-end;max-width:88%;background:var(--panel-3);border:1px solid var(--line-2);
   padding:7px 12px;border-radius:14px 14px 4px 14px;white-space:pre-wrap}

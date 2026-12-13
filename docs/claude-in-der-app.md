@@ -152,7 +152,7 @@ Werkzeuge, die bloß Dateien lesen und schreiben; Jobs, Chat und Vorschläge sag
 
 ## Prüfen
 
-- `python -m unittest discover -s tests` – darunter `tests/test_chat.py` (45 Tests): Gehirnwahl
+- `python -m unittest discover -s tests` – darunter `tests/test_chat.py` (46 Tests): Gehirnwahl
   ohne Rückfall, Kontextzeile, Schemata, keine handelnden Werkzeuge, propose_action, Gespräch,
   Claude-Code-Befehl, API-Stream, MCP, Werkzeugbrücke, Routen. Kein Test startet Claude Code
   oder ruft einen Anbieter.
@@ -171,6 +171,11 @@ Werkzeuge, die bloß Dateien lesen und schreiben; Jobs, Chat und Vorschläge sag
 - Ungetestet mit echten Schlüsseln: Claude-API, ChatGPT, Gemini (auf Conelly sind keine
   hinterlegt). Die Wege folgen Familiar (`brain_rest.py`) und der Claude-API-Doku; die
   Stream-Verarbeitung ist mit einem aufgezeichneten Stream getestet.
+- „Bekannte Fallen“ aus dem Bauplan gegengeprüft: „Arbeitet“ hängt nicht am Faden, sondern
+  an `working`, und das wird in demselben Schritt unter der Sperre zurückgesetzt, in dem
+  `_work` sieht, dass nichts mehr offen ist (`_finish_locked`). Eine Nachricht, die beim
+  Ausklingen kommt, geht so nicht verloren (Test dazu). Lange URLs und Pfade brechen in der
+  Spalte um (`overflow-wrap: anywhere` auf `.chat-log`).
 - Abweichungen vom Bauplan:
   - Die API-Schlüssel liegen weiter im Klartext in `config.json` (wie seit 0.7); der Bauplan
     sieht verschlüsselte Ablage vor (DPAPI, wie das Kontotoken in `account.py`). Eigene

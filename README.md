@@ -112,7 +112,7 @@ read the interface in English.
   behind a confirmation, and without ever cutting the link off a long post
 * **Safety catch** against exceeding the daily limit and against repeats
 * Full manual inside the interface, 27 chapters, in both languages
-* 304 tests, no network needed to run them, run on every push
+* 305 tests, no network needed to run them, run on every push
 
 Stated honestly, what is missing:
 

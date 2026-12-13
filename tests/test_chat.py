@@ -289,6 +289,37 @@ class ConversationStore(base.TempHome):
         self.assertEqual(talk.session, "")
         self.assertNotEqual(talk.epoch, old_epoch)
 
+    def test_a_message_at_the_end_of_a_turn_is_not_lost(self) -> None:
+        """The trap from _KI/README.md: a message that arrives while the turn is winding
+        down must not wait in `pending` for a worker that has already gone - and
+        "working" must not stay on."""
+        config = core.load_config()
+        config.setdefault("chat", {})["brain"] = "off"     # every turn ends in a note
+        core.save_config(config)
+        talk = chat.conversation()
+        original = chat.Turn.note
+        sent = []
+
+        def note_and_interject(turn, key, level="warn", **params):
+            original(turn, key, level, **params)
+            if not sent:
+                sent.append(talk.send("second message"))   # arrives mid-wind-down
+
+        with talk.lock:
+            talk._add({"kind": "you", "text": "first"})
+            talk.pending.append((talk.seq, "first"))
+            talk.working = True
+        chat.Turn.note = note_and_interject
+        try:
+            talk._work()
+        finally:
+            chat.Turn.note = original
+        self.assertEqual(sent[0], {"ok": True, "queued": True})
+        self.assertFalse(talk.working)
+        self.assertEqual(talk.pending, [])
+        notes = [e for e in talk.entries if e["kind"] == "note"]
+        self.assertEqual(len(notes), 2, "the second message got its own answer")
+
     def test_an_empty_message_is_refused(self) -> None:
         with self.assertRaises(chat.BrainError):
             chat.conversation().send("   ")

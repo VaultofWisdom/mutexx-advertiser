@@ -542,13 +542,29 @@ class Conversation:
         return ("[Bisheriger Verlauf dieses Gesprächs, zur Erinnerung - du hast ihn nicht "
                 "im Gedächtnis:]\n" + "\n".join(lines) + "\n[Ende des Verlaufs]\n\n")
 
+    def _finish_locked(self) -> None:
+        """The turn is over. Called with the lock held, in the same step as the look at
+        `pending`: a message that arrives a moment later then finds `working` False and
+        starts a turn of its own instead of waiting in `pending` for nobody."""
+        self.working = False
+        self.live = ""
+        self.runner = None
+        self.finished_at = time.time()
+        self._bump()
+        self._save()
+
     def _work(self) -> None:
         from . import brain_api, brain_code, brain_rest
+        finished = False
         try:
             while True:
                 with self.lock:
-                    if not self.pending or self.cancel.is_set():
-                        break
+                    # A stop ends the turn it hit; anything written after it is new.
+                    self.cancel.clear()
+                    if not self.pending:
+                        self._finish_locked()
+                        finished = True
+                        return
                     messages = self.pending
                     self.pending = []
                 config = core.load_config()
@@ -557,7 +573,7 @@ class Conversation:
                 turn = Turn(self, brain or "")
                 if not brain:
                     turn.note(reason, "warn")
-                    break
+                    continue
                 with self.lock:
                     self.brain = brain
                     remembers = self.memory_brain == brain and (
@@ -598,15 +614,11 @@ class Conversation:
                 if self.cancel.is_set():
                     turn.note("chat.msg.stopped", "info")
                     with self.lock:
-                        self.pending = []
-                    break
+                        self.pending = []   # interjections for the stopped turn
         finally:
-            with self.lock:
-                self.working = False
-                self.live = ""
-                self.finished_at = time.time()
-                self._bump()
-                self._save()
+            if not finished:  # an error outside the brain - never leave "working" on
+                with self.lock:
+                    self._finish_locked()
 
 
 def _summarise_args(arguments: Any) -> str:
