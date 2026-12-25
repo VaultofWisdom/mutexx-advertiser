@@ -1,6 +1,7 @@
 ; Mutexx Advertiser - Tauris NSIS-Vorlage aus tauri-cli v2.11.4 (uebernommen aus MutexxVocalRemover)
-; (crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi), mit genau einer
-; Aenderung: der Zielordner fuer `perMachine` ist
+; (crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi), mit zwei
+; Aenderungen (die zweite: /UPDATE beim Deinstallieren vor dem Installieren,
+; PageLeaveReinstall, seit 0.10.0). Die erste: der Zielordner fuer `perMachine` ist
 ;
 ;     $PROGRAMFILES64\${MANUFACTURER}\${PRODUCTNAME}
 ;     = C:\Program Files\Mutexx Production\Mutexx Advertiser
@@ -205,6 +206,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 ; 4. Custom page to ask user if he wants to reinstall/uninstall
 ;    only if a previous installation was detected
 Var ReinstallPageCheck
+Var MutexxInstallAfter ; MUTEXX: 1 = nach dem Deinstallieren wird installiert
 Page custom PageReinstall PageLeaveReinstall
 Function PageReinstall
   ; Uninstall previous WiX installation if exists.
@@ -366,6 +368,20 @@ Function PageLeaveReinstall
   ${EndIf}
 
   reinst_uninstall:
+    ; MUTEXX: Tauri ruft den alten Deinstaller hier ohne /UPDATE auf, er laeuft
+    ; also wie eine echte Deinstallation: Er bietet an, die App-Daten zu loeschen,
+    ; und nimmt den Startmenue-Eintrag weg (installer-hooks.nsh). Wer nur
+    ; aktualisiert, soll seine Kampagnen dabei nicht verlieren koennen. Deshalb:
+    ; wird danach installiert, ist es ein Update. Nur "App deinstallieren" bei
+    ; gleicher Version ($R0 = 0, zweite Wahl) bleibt echt. Uebernommen aus
+    ; MutexxSecurity 0.2.1. $R1 haelt hier noch die Auswahl, gleich darunter wird
+    ; es ueberschrieben.
+    StrCpy $MutexxInstallAfter 1
+    ${If} $R0 = 0
+    ${AndIf} $R1 <> 1
+      StrCpy $MutexxInstallAfter 0
+    ${EndIf}
+
     HideWindow
     ClearErrors
 
@@ -375,7 +391,10 @@ Function PageLeaveReinstall
     ${Else}
       ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""
       ReadRegStr $R1 SHCTX "${UNINSTKEY}" "UninstallString"
-      ${IfThen} $UpdateMode = 1 ${|} StrCpy $R1 "$R1 /UPDATE" ${|} ; append /UPDATE
+      ${If} $UpdateMode = 1
+      ${OrIf} $MutexxInstallAfter = 1 ; MUTEXX
+        StrCpy $R1 "$R1 /UPDATE" ; append /UPDATE
+      ${EndIf}
       ${IfThen} $PassiveMode = 1 ${|} StrCpy $R1 "$R1 /P" ${|} ; append /P
       StrCpy $R1 "$R1 _?=$4" ; append uninstall directory
       ExecWait '$R1' $0

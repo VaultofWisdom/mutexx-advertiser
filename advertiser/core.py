@@ -151,14 +151,41 @@ def _apply_migrations(config: dict) -> bool:
     return any([bool(migration(config)) for migration in _MIGRATIONS])
 
 
-def load_config() -> dict:
-    config = json.loads(json.dumps(DEFAULT_CONFIG))
-    if os.path.exists(CONFIG_PATH):
+def _read_config_file() -> dict | None:
+    """The stored configuration, or None when there is none to use.
+
+    A file that exists but cannot be used must never look like "no configuration yet":
+    the migration would then write the defaults over it, and the product profiles and
+    keys in it would be gone. So a damaged file is set aside under another name, and a
+    file that is merely locked (OneDrive, a virus scanner) is tried again and then
+    reported instead of being replaced."""
+    for attempt in range(5):
         try:
             with open(CONFIG_PATH, "r", encoding="utf-8") as handle:
-                config = _deep_merge(DEFAULT_CONFIG, json.load(handle))
-        except (json.JSONDecodeError, OSError):
-            pass
+                stored = json.load(handle)
+        except FileNotFoundError:
+            return None
+        except ValueError:  # broken JSON, or bytes that are not UTF-8
+            stored = None
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(0.1)
+            continue
+        if isinstance(stored, dict):
+            return stored
+        aside = f"{CONFIG_PATH}.damaged-{time.strftime('%Y%m%d-%H%M%S')}"
+        _replace(CONFIG_PATH, aside)
+        print(f"The configuration was damaged. It is kept as {aside}")
+        return None
+    return None
+
+
+def load_config() -> dict:
+    config = json.loads(json.dumps(DEFAULT_CONFIG))
+    stored = _read_config_file()
+    if stored is not None:
+        config = _deep_merge(DEFAULT_CONFIG, stored)
     if _apply_migrations(config):
         save_config(config)
     elif not os.path.exists(CONFIG_PATH):
@@ -167,8 +194,9 @@ def load_config() -> dict:
 
 
 def save_config(config: dict) -> None:
-    with open(CONFIG_PATH, "w", encoding="utf-8") as handle:
-        json.dump(config, handle, indent=2, ensure_ascii=False)
+    # Through a second file, like the product data: a write that is cut short leaves the
+    # old configuration standing instead of half of the new one.
+    _write_json(CONFIG_PATH, config)
 
 
 # ---------------------------------------------------------------------------
@@ -197,13 +225,26 @@ def save(name: str, payload: Any) -> None:
     _write_json(store_path(name), payload)
 
 
+def _replace(source: str, target: str) -> None:
+    """os.replace that survives a brief lock - Windows refuses it while another program
+    has the target open, which a sync client does for a moment after every write."""
+    for attempt in range(10):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(0.05)
+
+
 def _write_json(path: str, payload: Any) -> None:
     with _store_lock:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2, ensure_ascii=False)
-        os.replace(tmp, path)
+        _replace(tmp, path)
 
 
 # -- Per-product storage ---------------------------------------------------

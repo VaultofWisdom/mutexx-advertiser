@@ -128,7 +128,10 @@ def _run_scan(platforms: list[str], slug: str) -> None:
             # Neither is discovered - there is one of each - so there are no seeds
             # and nothing to configure. Both are asked whether this product belongs
             # there, and both answer with numbers rather than an opinion.
-            entries += [entry for entry in discovery.scan_aggregators(config, keywords, _progress)
+            # Asked with the strong terms only, exactly as the full run does: Lobsters
+            # matches tags, and a word like "free" matches one for every product.
+            entries += [entry for entry in discovery.scan_aggregators(
+                            config, search_terms or keywords, _progress)
                         if entry["platform"] in platforms]
         if "forum" in platforms:
             if seed_data["forums"]:

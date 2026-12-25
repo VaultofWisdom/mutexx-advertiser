@@ -1,5 +1,7 @@
 # Zugangsdaten und lokale Daten - duerfen NIE ins Repository
 config.json
+# beschaedigte oder halb geschriebene Fassungen enthalten dieselben Schluessel
+config.json.*
 data/
 *.log
 
@@ -16,6 +18,7 @@ desktop.ini
 .idea/
 
 # Local tooling
+.cargo/config.toml
 .claude/
 portable
 
