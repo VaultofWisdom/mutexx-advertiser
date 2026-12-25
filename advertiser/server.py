@@ -28,6 +28,10 @@ from . import (__version__, account, analysis, assets, backup, chat, core, disco
                strategy)
 
 UI_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
+# The brand's own fonts. A fixed list, not a folder: no path from a request is ever opened.
+_FONT_DIR = os.path.join(os.path.dirname(UI_PATH), "keil")
+_FONTS = ("VaultKeil.woff2", "VaultKeilText.woff2", "VaultKeilText-Mittel.woff2",
+          "VaultKeilText-Fett.woff2", "VaultKeilText-Kursiv.woff2")
 
 # Progress of the running background job, polled by the interface.
 # The running job. "message" and "error" hold translatable messages, not sentences -
@@ -745,9 +749,10 @@ class Handler(BaseHTTPRequestHandler):
         else:
             body = payload if isinstance(payload, bytes) else str(payload).encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", f"{content_type}; charset=utf-8")
+        font = content_type.startswith("font/")
+        self.send_header("Content-Type", content_type if font else f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "max-age=86400" if font else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         if content_type == "text/html":
@@ -812,6 +817,9 @@ class Handler(BaseHTTPRequestHandler):
             if path in ("/", "/index.html"):
                 with open(UI_PATH, "rb") as handle:
                     self._send(200, handle.read(), "text/html")
+            elif path.startswith("/keil/") and path[6:] in _FONTS:
+                with open(os.path.join(_FONT_DIR, path[6:]), "rb") as handle:
+                    self._send(200, handle.read(), "font/woff2")
             elif path == "/api/state":
                 self._send(200, self._state())
             elif path == "/api/job/status":

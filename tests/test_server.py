@@ -90,6 +90,20 @@ class ServerBoundary(TempHome):
         self.assertIn(b"Mutexx Advertiser", body)
         self.assertIn("frame-ancestors 'none'", headers.get("Content-Security-Policy", ""))
 
+    def test_the_fonts_the_page_names_are_served(self) -> None:
+        with open(UI_PATH, encoding="utf-8") as handle:
+            named = set(re.findall(r'url\("(/keil/[^"]+)"\)', handle.read()))
+        self.assertEqual({name[6:] for name in named}, set(server._FONTS))
+        for name in named:
+            status, headers, body = self.request("GET", name)
+            self.assertEqual((status, headers["Content-Type"], body[:4]),
+                             (200, "font/woff2", b"wOF2"), name)
+
+    def test_only_the_fonts_come_out_of_the_font_folder(self) -> None:
+        for path in ("/keil/", "/keil/README.md", "/keil/../server.py",
+                     "/keil/..%2f..%2fconfig.json", "/keil/VaultKeil.woff2/../../core.py"):
+            self.assertEqual(self.request("GET", path)[0], 404, path)
+
     def test_localhost_is_a_valid_host_too(self) -> None:
         status, _, _ = self.request("GET", "/api/job/status",
                                     headers={"Host": f"localhost:{self.port}"})
@@ -301,6 +315,30 @@ class ClaudeRequest(unittest.TestCase):
         with self.assertRaises(core.ClaudeError):
             core.ask_claude_json({"anthropic": {"api_key": ""}}, "sys", "prompt")
         self.assertEqual(self.sent, {})
+
+
+class InterfaceIsKeil(unittest.TestCase):
+    """The brand is one shape and flat colours. What is easy to bring back by habit is
+    named here: a gradient, a round corner, a glow, a colour outside the roles."""
+
+    def test_nothing_of_the_old_look_is_left(self) -> None:
+        with open(UI_PATH, encoding="utf-8") as handle:
+            source = handle.read()
+        for old in ("gradient(", "linearGradient", "stroke-linecap", "backdrop-filter", "drop-shadow",
+                    "#9810fa", "#4f39f6", "#0a0a0f", "border-radius:9", "border-radius:1", "border-radius:5"):
+            self.assertNotIn(old, source)
+
+    def test_every_icon_the_page_asks_for_is_drawn(self) -> None:
+        with open(UI_PATH, encoding="utf-8") as handle:
+            source = handle.read()
+        table = re.search(r"const ICON = \{(.*?)\n\};", source, re.S).group(1)
+        drawn = set(re.findall(r"^  (\w+):'M", table, re.M))
+        tabs = re.search(r"const TAB_ICON = \{(.*?)\};", source, re.S).group(1)
+        asked = set(re.findall(r"\bic\('(\w+)'", source)) | set(re.findall(r":'(\w+)'", tabs))
+        asked |= set(re.findall(r"label\(\$\('\w+'\), '(\w+)'", source))
+        asked |= set(re.findall(r"(?:kpi|emptyCard)\('(\w+)', (?:'overview|t\()", source))
+        self.assertGreater(len(asked), 25)
+        self.assertEqual(sorted(asked - drawn), [])
 
 
 class InterfaceIsTranslated(unittest.TestCase):

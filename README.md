@@ -65,7 +65,7 @@ read the interface in English.
 
 ## State
 
-**Version 0.9.** What works:
+**Version 0.10.** What works:
 
 * **A Windows app** - installer, its own window, Python included, nothing else to
   install. Updates are checked at start, signed, and installed after asking
@@ -85,8 +85,8 @@ read the interface in English.
 
 * **A guided interface** - a sidebar that walks the seven stages in order and ticks off
   what is done, an overview with the next sensible step, live progress for every
-  background job, posting mode as a focused step-by-step view. Dark house style, works on
-  a phone-sized window too
+  background job, posting mode as a focused step-by-step view. Dark, in the Mutexx brand
+  "Keil", works on   a phone-sized window too
 * **One-click run** - the whole chain in a single pass, with a report of what each
   stage produced. A stage that fails does not stop the others; it says which one and why
 * **Product profiles** - as many as you like, with separate data per product
@@ -112,7 +112,7 @@ read the interface in English.
   behind a confirmation, and without ever cutting the link off a long post
 * **Safety catch** against exceeding the daily limit and against repeats
 * Full manual inside the interface, 27 chapters, in both languages
-* 305 tests, no network needed to run them, run on every push
+* 315 tests, no network needed to run them, run on every push
 
 Stated honestly, what is missing:
 
@@ -507,10 +507,12 @@ advertiser/server.py       local server
 advertiser/chat/           the chat: conversation, the four brains, tools, proposals,
                            MCP server (start.py --mcp), anweisung.md (the instruction)
 advertiser/ui.html         interface
+advertiser/keil/           the brand's fonts - part of the app, not under a free licence
 
 tests/                     python -m unittest discover -s tests
 
 desktop/                   the Windows app: Tauri shell, installer, updater
+scripts/dev-setup.ps1      once per clone: Rust's build folder outside OneDrive
 desktop/scripts/prepare_runtime.py   embedded Python + app copy for the installer
 ```
 

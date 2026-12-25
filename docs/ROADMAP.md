@@ -275,11 +275,12 @@ branches, which is the half that was riskiest.
 
 ### Stage 9 — House style and two languages — **done**
 
-The interface follows the Mutexx Production house style, measured off
-mutexxproduction.de: ground `#0a0a0f`, panels `#121218`, an indigo-to-violet gradient
-(`#9810fa` → `#4f39f6`) for primary actions, the same gradient lighter as a text fill for
-headings, pill buttons, 16px panel radius, the same system font stack. The traffic-light
-colours come from the same palette.
+Since 0.10 the interface wears **Keil**, the brand of all Mutexx products: one wedge shape,
+flat colours, its own fonts and filled symbols, product tone coral (`#fd9a73` on
+`#110805`). All colour values sit in the `:root` block of `ui.html`; the rest uses roles.
+Yellow and red of the traffic light keep their distance from the coral. The app stays dark
+only. Until 0.9 it followed the older house style (near-black, indigo-to-violet gradient);
+`git show v0.8.0:advertiser/ui.html` has it.
 
 English is the default, German is the second language, and the switch in Settings applies
 immediately and everywhere. The mechanism is in `i18n.py`: **no translated prose is stored

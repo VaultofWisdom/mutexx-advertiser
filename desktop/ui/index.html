@@ -5,33 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mutexx Advertiser</title>
 <style>
-  :root{--bg:#0a0a0f;--text:#f4f4f7;--muted:#a1a1ab;--grad:linear-gradient(90deg,#9810fa,#4f39f6)}
+  /* Keil, like the app itself (advertiser/ui.html) */
+  @font-face{font-family:"Vault Keil";src:url("keil/VaultKeil.woff2") format("woff2");font-weight:400 700}
+  @font-face{font-family:"Vault Keil Text";src:url("keil/VaultKeilText.woff2") format("woff2")}
+  :root{color-scheme:dark;--bg:#110805;--text:#f4eae7;--muted:#bea79e;--accent:#fd9a73;--mark:#ff8858}
   html,body{height:100%;margin:0;background:var(--bg);color:var(--text);
-    font:14.5px/1.6 -apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif}
+    font:15.5px/1.55 "Vault Keil Text","Segoe UI Variable Text","Segoe UI",-apple-system,Roboto,sans-serif}
   body{display:grid;place-items:center;overflow:hidden}
-  body::before{content:"";position:fixed;inset:-30% -20% auto auto;width:900px;height:700px;
-    background:radial-gradient(closest-side,rgba(152,16,250,.14),transparent 70%)}
-  .box{position:relative;text-align:center;max-width:520px;padding:24px}
-  .logo{width:72px;height:72px;border-radius:22px;background:var(--grad);display:grid;place-items:center;
-    margin:0 auto 22px;box-shadow:0 18px 50px -14px rgba(124,57,246,.9)}
-  .logo svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  h1{margin:0;font-size:24px;letter-spacing:-.02em}
+  .box{text-align:center;max-width:520px;padding:24px}
+  .logo{width:84px;height:84px;margin:0 auto 18px;color:var(--mark)}
+  .logo svg{display:block;width:100%;height:100%}
+  h1{margin:0;font:400 30px/1.2 "Vault Keil","Vault Keil Text","Segoe UI",sans-serif}
   p{color:var(--muted);margin:8px 0 0}
-  .bar{width:220px;height:4px;border-radius:9px;background:#1e1e29;overflow:hidden;margin:26px auto 0}
-  .bar span{display:block;height:100%;width:40%;background:var(--grad);border-radius:9px;
-    animation:slide 1.2s ease-in-out infinite}
+  .bar{width:220px;height:5px;background:#3a231a;overflow:hidden;margin:26px auto 0}
+  .bar span{display:block;height:100%;width:40%;background:var(--accent);
+    clip-path:polygon(0 0,20% 24%,48% 38%,100% 50%,48% 62%,20% 76%,0 100%);animation:slide 1.2s ease-in-out infinite}
   @keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-  .error{display:none;margin-top:22px;padding:14px 16px;border-radius:14px;text-align:left;
-    background:rgba(231,0,11,.08);border:1px solid rgba(231,0,11,.35);color:#ffd0d3;font-size:13.5px}
-  .error code{display:block;margin-top:8px;color:#ffb3b8;font:12px/1.5 ui-monospace,Consolas,monospace;
+  .error{display:none;margin-top:22px;padding:14px 16px;text-align:left;
+    background:rgba(240,56,107,.15);color:#ffd5df;font-size:14.5px}
+  .error code{display:block;margin-top:8px;color:#ff93ae;font:12px/1.5 ui-monospace,Consolas,monospace;
     white-space:pre-wrap;word-break:break-all}
   body.failed .bar{display:none}
   body.failed .error{display:block}
+  @media (prefers-reduced-motion:reduce){.bar span{animation:none}}
 </style>
 </head>
 <body>
   <div class="box">
-    <div class="logo"><svg viewBox="0 0 24 24"><path d="M3 10.5v3a1 1 0 0 0 1 1h3l6 4.5V5L7 9.5H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg></div>
+    <div class="logo"><svg viewBox="0 0 207.16 207.16" aria-hidden="true"><path fill="currentColor" transform="translate(4.33 4) scale(1)" d="M138 0V168C89.7 127.68 52.44 127.68 0 84C52.44 40.32 89.7 40.32 138 0ZM79.07 199.16 24.93 184.84C45.31 164.76 50.17 146.4 70 124C76.15 153.28 71.29 171.64 79.07 199.16ZM155.14 31.47 160.86 24.53C166.47 26.96 171.7 30.28 176.35 34.33C180.98 38.39 185.02 43.16 188.34 48.42C191.64 53.69 194.2 59.45 195.94 65.46C197.67 71.47 198.49 77.74 198.5 84C198.49 90.26 197.67 96.53 195.94 102.54C194.2 108.55 191.64 114.31 188.34 119.58C185.02 124.84 180.98 129.61 176.35 133.67C171.7 137.72 166.47 141.04 160.86 143.47L155.14 136.53C158.02 131.95 160.23 127.4 161.97 122.92C163.7 118.45 164.97 114.03 165.91 109.67C166.86 105.32 167.47 101.01 167.87 96.74C168.26 92.47 168.5 88.24 168.5 84C168.5 79.76 168.26 75.53 167.87 71.26C167.47 66.99 166.86 62.68 165.91 58.33C164.97 53.97 163.7 49.55 161.97 45.08C160.23 40.6 158.02 36.05 155.14 31.47Z"/></svg></div>
     <h1>Mutexx Advertiser</h1>
     <p id="msg">Starting ...</p>
     <div class="bar"><span></span></div>

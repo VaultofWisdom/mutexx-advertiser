@@ -162,7 +162,7 @@ Werkzeuge, die bloß Dateien lesen und schreiben; Jobs, Chat und Vorschläge sag
   „Lege ein Produkt … an und zeig es mir“. Erwartet: `save_product`, `show_in_app`, die
   Produktansicht öffnet sich, das Profil ist gefüllt.
 
-## Stand (0.9.0)
+## Stand (0.9.0, erstmals veröffentlicht mit 0.10.0)
 
 - Fertig: Gesprächskern, vier Gehirne, 41 Werkzeuge, propose_action mit sieben Arten,
   MCP-Server, Chatspalte, Einstellungen → KI, EN/DE, Handbuchkapitel „Der Chat“.

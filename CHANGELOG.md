@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.10.0
+
+The first release since 0.8.0: it also brings everything listed under 0.9.0 below, above
+all the chat that operates the app.
+
+* **New look: Keil.** The brand all Mutexx products now share, made for this one: coral on
+  a warm black, stones and wedges instead of gradients, glows and round corners, its own
+  fonts and filled symbols. Layout and operation are unchanged. App icon, installer, start
+  screen and README banner follow. Text is about a pixel larger, the keyboard focus is
+  visible on every control, and red and yellow of the traffic light are told apart from
+  the product colour.
+* **Fixed: a damaged settings file cost all products.** If the app was cut off while saving
+  or another program held `config.json`, the next start wrote the defaults over it. It is
+  now written through a second file, a damaged one is set aside as
+  `config.json.damaged-<time>`, and a locked one is tried again.
+* **Fixed: updating with a downloaded installer** ran the old uninstaller as a real
+  uninstall, with the offer to delete the app data. It is now treated as the update it is.
+* **Fixed: the single scan** asked Hacker News and Lobsters with every keyword, the full
+  run only with the strong ones. Both now ask the same.
+* The status line on a confirmation card in the chat has its own row and no longer breaks
+  letter by letter; the four figures on the overview sit on one line.
+* For developers: `scripts/dev-setup.ps1` puts Rust's build folder outside OneDrive.
+
+Way back: the look is one commit of its own ("Neue Marke Keil"); reverting it leaves the
+fixes in place. Made on Conelly / PowerShell Session.
+
 ## 0.9.0
 
 * **A chat in the app that operates it.** A column on the right of every view: the AI
