@@ -328,6 +328,16 @@ class InterfaceIsKeil(unittest.TestCase):
                     "#9810fa", "#4f39f6", "#0a0a0f", "border-radius:9", "border-radius:1", "border-radius:5"):
             self.assertNotIn(old, source)
 
+    def test_the_product_tone_stays_in_the_logo(self) -> None:
+        """Inside, every Mutexx app is purple. The coral is for the mark alone."""
+        with open(UI_PATH, encoding="utf-8") as handle:
+            source = handle.read()
+        for warm in ("#fd9a73", "%23fd9a73", "#110805", "%23110805", "253,154,115"):
+            self.assertNotIn(warm, source)
+        self.assertEqual(source.count("ff8858"), 2)  # the favicon and --mark
+        for rule in re.findall(r"^(.+?)\{[^}]*var\(--mark\)", source, re.M):
+            self.assertIn(rule, (".logo", ".chat-mark"))
+
     def test_every_icon_the_page_asks_for_is_drawn(self) -> None:
         with open(UI_PATH, encoding="utf-8") as handle:
             source = handle.read()

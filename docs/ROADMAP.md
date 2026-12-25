@@ -276,9 +276,10 @@ branches, which is the half that was riskiest.
 ### Stage 9 — House style and two languages — **done**
 
 Since 0.10 the interface wears **Keil**, the brand of all Mutexx products: one wedge shape,
-flat colours, its own fonts and filled symbols, product tone coral (`#fd9a73` on
-`#110805`). All colour values sit in the `:root` block of `ui.html`; the rest uses roles.
-Yellow and red of the traffic light keep their distance from the coral. The app stays dark
+flat colours, its own fonts and filled symbols. Inside, the app wears the Mutexx purple all
+products share (`#942def` under white text, `#c7a2ff` for text and icons, on `#0b0811`);
+the product's own coral is only in the logo and the app icon. All colour values sit in the
+`:root` block of `ui.html`; the rest uses roles. The app stays dark
 only. Until 0.9 it followed the older house style (near-black, indigo-to-violet gradient);
 `git show v0.8.0:advertiser/ui.html` has it.
 

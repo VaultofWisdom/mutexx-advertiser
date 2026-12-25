@@ -1,9 +1,20 @@
 # Changelog
 
+## 0.10.1
+
+Follows 0.8.0 for everyone who installs the published versions: 0.9.0 and 0.10.0 were not
+published, so this one brings what is listed under both.
+
+* **The interface is purple.** Inside, every Mutexx app now wears the same Mutexx purple.
+  The coral 0.10.0 had put everywhere stays where it belongs, in the logo and the app icon.
+  The colours of the traffic light are unchanged.
+
+Way back: the colours are one commit of their own. Made on Conelly / PowerShell Session.
+
 ## 0.10.0
 
-The first release since 0.8.0: it also brings everything listed under 0.9.0 below, above
-all the chat that operates the app.
+Not published. Everything listed under 0.9.0 below is part of it too, above all the chat
+that operates the app.
 
 * **New look: Keil.** The brand all Mutexx products now share, made for this one: coral on
   a warm black, stones and wedges instead of gradients, glows and round corners, its own
